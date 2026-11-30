@@ -1,7 +1,7 @@
 // Pilha de telas. Cada tela: { el, layer, onShow, onHide, onBack, destroy }.
 import * as nav from './lib/nav.js';
 import { platformBack } from './lib/luna.js';
-import { confirmDialog } from './ui.js';
+import { confirmDialog, closeMenus } from './ui.js';
 import { loadVisibleImages, unloadImages } from './lib/dom.js';
 import { t } from './lib/i18n.js';
 
@@ -35,6 +35,7 @@ function hide(view) {
 }
 
 export function push(view) {
+  closeMenus();
   const prev = stack[stack.length - 1];
   if (prev) hide(prev);
   if (!view.el.parentNode) app().appendChild(view.el);
@@ -43,6 +44,7 @@ export function push(view) {
 }
 
 export function pop() {
+  closeMenus();
   if (stack.length <= 1) return false;
   const view = stack.pop();
   hide(view);
@@ -70,6 +72,7 @@ export function back() {
 
 // Troca de aba principal: limpa a pilha e mostra a aba (mantida viva).
 export function goTab(id) {
+  closeMenus();
   while (stack.length > 1) pop();
   const cur = stack[0];
   if (cur && cur.tabId === id) return;

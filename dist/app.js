@@ -9514,6 +9514,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     return settings().askProfile !== false || !!activeProfile().pin;
   }
   function showPicker(onPicked) {
+    closeMenus();
     var list4 = profiles();
     var active3 = activeProfile();
     var cards = list4.map(function (p) {
@@ -9672,6 +9673,12 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       return el.classList.remove("show");
     }, ms || 3500);
   }
+  var openMenus = [];
+  function closeMenus() {
+    openMenus.slice().forEach(function (m) {
+      return m.close();
+    });
+  }
   function menu(title, options, opts) {
     var o = opts || {};
     var list4 = h("div.modal-list", {
@@ -9713,14 +9720,18 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     function close2() {
       if (closed) return;
       closed = true;
+      var i = openMenus.indexOf(handle2);
+      if (i >= 0) openMenus.splice(i, 1);
       popLayer(layer);
       if (modal.parentNode) modal.parentNode.removeChild(modal);
       if (o.onClose) o.onClose();
     }
-    return {
+    var handle2 = {
       close: close2,
       el: modal
     };
+    openMenus.push(handle2);
+    return handle2;
   }
   function confirmDialog(text, okLabel, onOk) {
     var box2 = h("div.modal-box.center", null, [h("h3", {
@@ -11741,6 +11752,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     unloadImages(view.el);
   }
   function push(view) {
+    closeMenus();
     var prev = stack[stack.length - 1];
     if (prev) hide(prev);
     if (!view.el.parentNode) app().appendChild(view.el);
@@ -11748,6 +11760,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     show(view);
   }
   function pop() {
+    closeMenus();
     if (stack.length <= 1) return false;
     var view = stack.pop();
     hide(view);
@@ -11774,6 +11787,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     });
   }
   function goTab(id) {
+    closeMenus();
     while (stack.length > 1) pop();
     var cur = stack[0];
     if (cur && cur.tabId === id) return;
@@ -15744,7 +15758,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     }
     function fitMenu() {
       var cur = settings().pictureSize || "original";
-      menu2(t("Tamanho da imagem"), FITS.map(function (f) {
+      menu(t("Tamanho da imagem"), FITS.map(function (f) {
         return {
           label: t(f.label),
           value: f.id,
@@ -15771,7 +15785,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         vivid: t("Vivo"),
         cinema: t("Cinema")
       };
-      menu2(t("Melhorar imagem e som"), [{
+      menu(t("Melhorar imagem e som"), [{
         label: t("Movimento suave") + ": " + onOff(s.pcSmooth),
         value: "smooth"
       }, {
@@ -15848,31 +15862,6 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       });
     }
     var alive = true;
-    var view = null;
-    var openMenus = [];
-    var lastFail = null;
-    function closeMenus() {
-      var list4 = openMenus;
-      openMenus = [];
-      list4.forEach(function (m) {
-        return m.close();
-      });
-    }
-    function menu2(title, items3, o) {
-      if (!alive || view && currentView() !== view) return null;
-      closeMenus();
-      var oo = o || {};
-      var m = menu(title, items3, Object.assign({}, oo, {
-        onClose: function onClose() {
-          openMenus = openMenus.filter(function (x) {
-            return x !== m;
-          });
-          if (oo.onClose) oo.onClose();
-        }
-      }));
-      openMenus.push(m);
-      return m;
-    }
     var controlsOn = false;
     var hideTimer = null;
     var ticker = null;
@@ -16120,7 +16109,6 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       loadSegments();
     });
     videoEl.addEventListener("playing", function () {
-      lastFail = null;
       if (!hasPlayed) scheduleAudioPick();
       if (!hasPlayed) showAge();
       hasPlayed = true;
@@ -16331,7 +16319,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         value: -1,
         checked: sleepAt === -1
       }];
-      menu2(t("Dormir") + (left ? " · " + t("faltam {n} min", {
+      menu(t("Dormir") + (left ? " · " + t("faltam {n} min", {
         n: left
       }) : ""), opts2, {
         onPick: function onPick(v) {
@@ -16363,7 +16351,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         list4.forEach(function (c, i) {
           return c.start <= now + 0.5 && (cur = i);
         });
-        menu2(t("Capítulos"), list4.map(function (c, i) {
+        menu(t("Capítulos"), list4.map(function (c, i) {
           return {
             label: c.title || t("Capítulo {n}", {
               n: i + 1
@@ -16687,9 +16675,27 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         if (p && p.catch) p.catch(function () {});
       }
     });
+    var errMenu = null;
+    var pendingErr = null;
+    function playerMenu(title, items3, cfg) {
+      if (!alive) return;
+      var top2 = topLayer();
+      if (!top2 || top2.root !== el) {
+        pendingErr = function pendingErr() {
+          return playerMenu(title, items3, cfg);
+        };
+        return;
+      }
+      if (errMenu) errMenu.close();
+      errMenu = menu(title, items3, Object.assign({}, cfg, {
+        onClose: function onClose() {
+          return errMenu = null;
+        }
+      }));
+    }
     function stuckMenu(pos) {
       showSpinner(false);
-      menu2(t("O vídeo parou de carregar"), [{
+      playerMenu(t("O vídeo parou de carregar"), [{
         label: t("Tentar de novo"),
         sub: t("Reabre o vídeo em {time}", {
           time: fmtTime(pos)
@@ -16779,11 +16785,6 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       }, 300);
     }
     function fail(text, offerTranscode) {
-      if (!alive) return;
-      lastFail = {
-        text: text,
-        offer: offerTranscode
-      };
       showSpinner(false);
       var box2 = h("div", null, [text, h("small", {
         text: t("Tente outra fonte (de preferência MP4/MKV com H.264 ou HEVC e áudio AAC/AC3).")
@@ -16803,10 +16804,9 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         label: t("Voltar"),
         value: "back"
       });
-      menu2(t("Problema na reprodução"), opts2, {
+      playerMenu(t("Problema na reprodução"), opts2, {
         center: true,
         onPick: function onPick(v) {
-          lastFail = null;
           if (v === "hls") transcode();else if (v === "src") sourcesMenu();else pop();
         }
       });
@@ -16875,7 +16875,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         label: t("Escondido"),
         value: "off"
       }];
-      menu2(t('Hora e "Termina às"'), list4.map(function (x) {
+      menu(t('Hora e "Termina às"'), list4.map(function (x) {
         return Object.assign({
           checked: x.value === cur
         }, x);
@@ -17245,7 +17245,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
           };
         });
       }
-      menu2(t("Áudio"), list4, {
+      menu(t("Áudio"), list4, {
         empty: isAvailable() || videoEl.isAVPlay ? t("Só uma faixa de áudio.") : t("Para listar as faixas, conecte o servidor do PC em Ajustes."),
         onPick: function onPick(i) {
           selectEmbeddedAudio(i);
@@ -17373,7 +17373,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
           kind: "size"
         }
       });
-      menu2(t("Legendas"), opts2, {
+      menu(t("Legendas"), opts2, {
         empty: addonSubs === null ? t("Carregando legendas...") : t("Nenhuma legenda."),
         onPick: function onPick(v) {
           if (v.kind === "off" || v.kind === "embedded" || v.kind === "addon" || v.kind === "avtext") autoDone.sub = true;
@@ -17390,7 +17390,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     }
     function delayMenu() {
       var vals = [-5, -3, -2, -1, -0.5, -0.25, 0, 0.25, 0.5, 1, 2, 3, 5];
-      menu2(t("Atraso da legenda"), vals.map(function (v) {
+      menu(t("Atraso da legenda"), vals.map(function (v) {
         return {
           label: (v > 0 ? "+" : "") + v + "s",
           sub: v < 0 ? t("Legenda aparece antes") : v > 0 ? t("Legenda aparece depois") : t("Sem ajuste"),
@@ -17497,7 +17497,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     function sizeMenu() {
       var vals = [70, 85, 100, 115, 130, 150];
       var cur = settings().subtitleSize || 100;
-      menu2(t("Tamanho da legenda"), vals.map(function (v) {
+      menu(t("Tamanho da legenda"), vals.map(function (v) {
         return {
           label: v + "%",
           value: v,
@@ -17522,7 +17522,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
           checked: s === stream
         };
       });
-      menu2(t("Fontes"), list4, {
+      menu(t("Fontes"), list4, {
         onPick: function onPick(i) {
           var s = opts.streams[i];
           if (!s || s === stream) return;
@@ -17669,7 +17669,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       saveProgress2();
       pop();
     }
-    view = {
+    return {
       el: el,
       onKey: onKey,
       onShow: function onShow() {
@@ -17693,6 +17693,11 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         }
         showControls(bar);
         if (!lockShown && kidsLimitReached()) setTimeout(kidsLock, 300);
+        if (pendingErr) {
+          var f = pendingErr;
+          pendingErr = null;
+          setTimeout(f, 0);
+        }
       },
       onBack: function onBack() {
         close2();
@@ -17700,7 +17705,8 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       },
       destroy: function destroy() {
         alive = false;
-        closeMenus();
+        pendingErr = null;
+        if (errMenu) errMenu.close();
         clearInterval(timeTimer);
         try {
           var d = videoEl.duration;
@@ -17732,15 +17738,6 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         }
       }
     };
-    var baseShow = view.onShow;
-    view.onShow = function () {
-      baseShow.apply(this, arguments);
-      if (lastFail && alive && !openMenus.length) setTimeout(function () {
-        return lastFail && fail(lastFail.text, lastFail.offer);
-      }, 300);
-    };
-    view.onHide = closeMenus;
-    return view;
   }
 
   // src/js/views/person.js
@@ -31306,7 +31303,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
   var REPO = "moahmmed597/7M-Samsung";
   var REPO_URL = "https://github.com/" + REPO;
   var VERSION = "1.2.0";
-  var BUILD = "2026-11-30T21:34:02.412Z";
+  var BUILD = "2026-11-30T21:37:16.070Z";
   var RAW = "https://raw.githubusercontent.com/" + REPO + "/main/";
   var PURGE = "https://purge.jsdelivr.net/gh/" + REPO + "/";
   var FILES = ["package.json", "dist/index.html", "dist/loader.js", "dist/app.js", "dist/app.css", "dist/remote-service.js", "dist/build.json"];

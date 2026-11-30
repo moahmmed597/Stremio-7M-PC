@@ -998,9 +998,24 @@ function PlayerView(opts) {
     }
   });
 
+  // Error menus: only over the player while it is the screen on top, one at a time. If something
+  // else is on top (profile picker, another screen) it waits and opens when the player shows again.
+  let errMenu = null;
+  let pendingErr = null;
+  function playerMenu(title, items, cfg) {
+    if (!alive) return;
+    const top = nav.topLayer();
+    if (!top || top.root !== el) {
+      pendingErr = () => playerMenu(title, items, cfg);
+      return;
+    }
+    if (errMenu) errMenu.close();
+    errMenu = menu(title, items, Object.assign({}, cfg, { onClose: () => (errMenu = null) }));
+  }
+
   function stuckMenu(pos) {
     showSpinner(false);
-    menu(
+    playerMenu(
       t('O vídeo parou de carregar'),
       [
         { label: t('Tentar de novo'), sub: t('Reabre o vídeo em {time}', { time: fmtTime(pos) }), value: 'retry', checked: true },
@@ -1098,7 +1113,7 @@ function PlayerView(opts) {
     const opts2 = [{ label: t('Escolher outra fonte'), value: 'src' }];
     if (offerTranscode) opts2.unshift({ label: t('Converter no PC (experimental)'), sub: t('O servidor converte para HLS que a TV aceita'), value: 'hls' });
     opts2.push({ label: t('Voltar'), value: 'back' });
-    menu(t('Problema na reprodução'), opts2, {
+    playerMenu(t('Problema na reprodução'), opts2, {
       center: true,
       onPick: (v) => {
         if (v === 'hls') transcode();
@@ -1905,6 +1920,11 @@ function PlayerView(opts) {
       }
       showControls(bar);
       if (!lockShown && watchtime.kidsLimitReached()) setTimeout(kidsLock, 300);
+      if (pendingErr) {
+        const f = pendingErr;
+        pendingErr = null;
+        setTimeout(f, 0);
+      }
     },
     onBack: () => {
       close();
@@ -1912,6 +1932,8 @@ function PlayerView(opts) {
     },
     destroy: () => {
       alive = false;
+      pendingErr = null;
+      if (errMenu) errMenu.close();
       clearInterval(timeTimer);
       // Rate after watching: a film watched to the end (once per film).
       try {

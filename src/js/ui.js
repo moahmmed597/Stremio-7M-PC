@@ -17,6 +17,14 @@ export function toast(msg, ms) {
 }
 
 // Menu de opções (lista) num modal. options: [{ label, sub, checked, value, onSelect }]
+// Menus still on screen. A menu belongs to the screen that opened it: when the screen changes
+// (another view, the profile picker), router/profiles close them, so none is left floating over a
+// screen that has the remote's keys.
+const openMenus = [];
+export function closeMenus() {
+  openMenus.slice().forEach((m) => m.close());
+}
+
 export function menu(title, options, opts) {
   const o = opts || {};
   const list = h('div.modal-list', { 'data-scroll-y': '', 'data-pad-y': '80' });
@@ -51,11 +59,15 @@ export function menu(title, options, opts) {
   function close() {
     if (closed) return;
     closed = true;
+    const i = openMenus.indexOf(handle);
+    if (i >= 0) openMenus.splice(i, 1);
     nav.popLayer(layer);
     if (modal.parentNode) modal.parentNode.removeChild(modal);
     if (o.onClose) o.onClose();
   }
-  return { close: close, el: modal };
+  const handle = { close: close, el: modal };
+  openMenus.push(handle);
+  return handle;
 }
 
 export function confirmDialog(text, okLabel, onOk) {

@@ -4,6 +4,7 @@ import { h } from '../lib/dom.js';
 import * as nav from '../lib/nav.js';
 import * as store from '../lib/store.js';
 import { t } from '../lib/i18n.js';
+import { closeMenus } from '../ui.js';
 
 const SESSION_PICKED = 'kai.profilePicked';
 const SESSION_NEW = 'kai.newProfile';
@@ -174,6 +175,7 @@ export function needsPicker() {
 
 // Tela de escolha mostrada antes de o app carregar a conta.
 export function showPicker(onPicked) {
+  closeMenus(); // a menu left under the picker would keep showing while the picker has the keys
   const list = store.profiles();
   const active = store.activeProfile();
   const cards = list.map((p) =>
