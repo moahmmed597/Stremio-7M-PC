@@ -520,9 +520,9 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       "use strict";
 
       var store = require_shared_store();
-      var create2 = Object.create || Object;
+      var create3 = Object.create || Object;
       module.exports = function (key4, value) {
-        return store[key4] || (store[key4] = value || create2(null));
+        return store[key4] || (store[key4] = value || create3(null));
       };
     }
   });
@@ -1730,7 +1730,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         return _NullProtoObject();
       };
       hiddenKeys[IE_PROTO] = true;
-      module.exports = Object.create || function create2(O, Properties) {
+      module.exports = Object.create || function create3(O, Properties) {
         var result2;
         if (O !== null) {
           EmptyConstructor[PROTOTYPE] = anObject(O);
@@ -1751,7 +1751,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       var fails = require_fails();
       var isCallable = require_is_callable();
       var isObject = require_is_object();
-      var create2 = require_object_create();
+      var create3 = require_object_create();
       var getPrototypeOf = require_object_get_prototype_of();
       var defineBuiltIn = require_define_built_in();
       var wellKnownSymbol = require_well_known_symbol();
@@ -1772,7 +1772,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         var test = {};
         return IteratorPrototype[ITERATOR].call(test) !== test;
       });
-      if (NEW_ITERATOR_PROTOTYPE) IteratorPrototype = {};else if (IS_PURE) IteratorPrototype = create2(IteratorPrototype);
+      if (NEW_ITERATOR_PROTOTYPE) IteratorPrototype = {};else if (IS_PURE) IteratorPrototype = create3(IteratorPrototype);
       if (!isCallable(IteratorPrototype[ITERATOR])) {
         defineBuiltIn(IteratorPrototype, ITERATOR, function () {
           return this;
@@ -1821,7 +1821,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       "use strict";
 
       var IteratorPrototype = require_iterators_core().IteratorPrototype;
-      var create2 = require_object_create();
+      var create3 = require_object_create();
       var createPropertyDescriptor = require_create_property_descriptor();
       var setToStringTag = require_set_to_string_tag();
       var Iterators = require_iterators();
@@ -1830,7 +1830,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       };
       module.exports = function (IteratorConstructor, NAME, next, ENUMERABLE_NEXT) {
         var TO_STRING_TAG = NAME + " Iterator";
-        IteratorConstructor.prototype = create2(IteratorPrototype, {
+        IteratorConstructor.prototype = create3(IteratorPrototype, {
           next: createPropertyDescriptor(+!ENUMERABLE_NEXT, next)
         });
         setToStringTag(IteratorConstructor, TO_STRING_TAG, false, true);
@@ -2591,14 +2591,14 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       "use strict";
 
       var wellKnownSymbol = require_well_known_symbol();
-      var create2 = require_object_create();
+      var create3 = require_object_create();
       var defineProperty = require_object_define_property().f;
       var UNSCOPABLES = wellKnownSymbol("unscopables");
       var ArrayPrototype = Array.prototype;
       if (ArrayPrototype[UNSCOPABLES] === void 0) {
         defineProperty(ArrayPrototype, UNSCOPABLES, {
           configurable: true,
-          value: create2(null)
+          value: create3(null)
         });
       }
       module.exports = function (key4) {
@@ -6322,7 +6322,16 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     "Ao abrir o app, um cartão no canto pergunta se quer voltar ao último título (some em 12 s)": "When the app opens, a corner card asks whether to resume the last title (gone after 12 s)",
     "Mostrar de novo": "Unhide",
     "Botão Esconder nos títulos": "Hide button on titles",
-    "Mostra o botão 🚫 Esconder na página de cada título (pede confirmação)": "Shows the 🚫 Hide button on every title's page (asks to confirm)"
+    "Mostra o botão 🚫 Esconder na página de cada título (pede confirmação)": "Shows the 🚫 Hide button on every title's page (asks to confirm)",
+    // Windows app (mpv)
+    "Melhorar": "Enhance",
+    "Melhorar imagem e som": "Picture and sound",
+    "Vivo": "Vivid",
+    "Cinema": "Cinema",
+    "Movimento suave": "Motion smoothing",
+    "Som noturno": "Night audio",
+    "Cores": "Colours",
+    "Alta qualidade": "High quality"
   };
 
   // src/js/lib/i18n-ar.js
@@ -7751,7 +7760,16 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     "Ao abrir o app, um cartão no canto pergunta se quer voltar ao último título (some em 12 s)": "لما تفتح التطبيق يطلع كرت في الزاوية يسألك تكمل آخر شي شفته (يختفي بعد 12 ثانية)",
     "Mostrar de novo": "إظهار",
     "Botão Esconder nos títulos": "زر «إخفاء» في صفحة الأعمال",
-    "Mostra o botão 🚫 Esconder na página de cada título (pede confirmação)": "يطلّع زر 🚫 إخفاء في صفحة كل عمل (يطلب تأكيد)"
+    "Mostra o botão 🚫 Esconder na página de cada título (pede confirmação)": "يطلّع زر 🚫 إخفاء في صفحة كل عمل (يطلب تأكيد)",
+    // Windows app (mpv)
+    "Melhorar": "تحسين",
+    "Melhorar imagem e som": "تحسين الصورة والصوت",
+    "Vivo": "زاهي",
+    "Cinema": "سينما",
+    "Movimento suave": "حركة ناعمة",
+    "Som noturno": "صوت ليلي",
+    "Cores": "الألوان",
+    "Alta qualidade": "جودة عالية"
   };
 
   // src/js/lib/i18n-es.js
@@ -8594,6 +8612,9 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
   function isAndroid() {
     return _typeof(window.Stremio7MAndroid) === "object" || /Stremio7M-Android/.test(navigator.userAgent || "");
   }
+  function isDesktop() {
+    return _typeof(window.Stremio7MDesktop) === "object" && !!(window.__TAURI__ && window.__TAURI__.core);
+  }
   function registerTizenKeys() {
     var input = window.tizen && window.tizen.tvinputdevice;
     if (!input) return;
@@ -8855,8 +8876,8 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     if (!layer) return;
     var code = e.keyCode;
     var active3 = document.activeElement;
-    var typing = active3 && (active3.tagName === "INPUT" || active3.tagName === "TEXTAREA");
-    if (typing) {
+    var typing2 = active3 && (active3.tagName === "INPUT" || active3.tagName === "TEXTAREA");
+    if (typing2) {
       if (code === KEY.ENTER || code === KEY.IME_DONE) {
         if (code === KEY.ENTER) e.preventDefault();
         active3.blur();
@@ -13811,6 +13832,513 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     return api2;
   }
 
+  // src/js/lib/mpvvideo.js
+  var OBSERVED = ["time-pos", "duration", "pause", "paused-for-cache", "eof-reached", "idle-active", "track-list", "sub-text", "demuxer-cache-time", "video-params", "video-bitrate", "estimated-vf-fps", "cache-speed", "hwdec-current", "volume", "mute", "speed"];
+  function available2() {
+    try {
+      return _typeof(window.Stremio7MDesktop) === "object" && !!(window.__TAURI__ && window.__TAURI__.core && window.__TAURI__.event);
+    } catch (e) {
+      return false;
+    }
+  }
+  function invoke(cmd, args) {
+    return window.__TAURI__.core.invoke(cmd, args || {});
+  }
+  function command(args) {
+    return invoke("mpv_command", {
+      args: args
+    }).catch(function (e) {
+      log.warn("mpv", args[0], e);
+      return null;
+    });
+  }
+  function setProp(name, value) {
+    return command(["set_property", name, value]);
+  }
+  var ENHANCE_DEFAULTS = {
+    pcSmooth: false,
+    pcNightAudio: false,
+    pcColor: "original",
+    pcQuality: "normal"
+  };
+  function applyEnhance(s) {
+    var o = Object.assign({}, ENHANCE_DEFAULTS, s || {});
+    setProp("video-sync", o.pcSmooth ? "display-resample" : "audio");
+    setProp("interpolation", !!o.pcSmooth);
+    if (o.pcSmooth) setProp("tscale", "oversample");
+    setProp("af", o.pcNightAudio ? "lavfi=[dynaudnorm=f=150:g=15:p=0.9]" : "");
+    var col = {
+      original: [0, 0, 0],
+      vivid: [18, 8, 0],
+      cinema: [6, 6, -4]
+    }[o.pcColor] || [0, 0, 0];
+    setProp("saturation", col[0]);
+    setProp("contrast", col[1]);
+    setProp("gamma", col[2]);
+    var hq = o.pcQuality === "high";
+    setProp("scale", hq ? "ewa_lanczossharp" : "lanczos");
+    setProp("cscale", hq ? "ewa_lanczossharp" : "lanczos");
+    setProp("deband", hq);
+  }
+  function isPictureSub(codec) {
+    return /pgs|dvd|vobsub|dvb|xsub/i.test(String(codec || ""));
+  }
+  function create2() {
+    var node = h("div");
+    node.className = "av-video mpv-video";
+    var listeners = {};
+    var src = "";
+    var loaded2 = false;
+    var wantPlay = false;
+    var paused = true;
+    var cur = 0;
+    var dur = NaN;
+    var ended = false;
+    var buffering = false;
+    var error = null;
+    var pendingSeek = null;
+    var tracks2 = [];
+    var textOn = false;
+    var subCb = null;
+    var lastText = "";
+    var lastTimeEmit = 0;
+    var cacheTime = 0;
+    var generation = 0;
+    var unlisten = null;
+    var st = {
+      width: 0,
+      height: 0,
+      codec: "",
+      fps: 0,
+      bitrate: 0,
+      bandwidth: 0,
+      hwdec: ""
+    };
+    var fit = "original";
+    function emit(type) {
+      var list4 = (listeners[type] || []).slice();
+      for (var i = 0; i < list4.length; i++) {
+        try {
+          list4[i].call(api2, {
+            type: type,
+            target: api2
+          });
+        } catch (e) {
+          log.warn("mpv listener", type, e && e.message);
+        }
+      }
+    }
+    function onProp(name, v) {
+      switch (name) {
+        case "time-pos":
+          if (typeof v === "number" && isFinite(v)) {
+            cur = v;
+            var now = Date.now();
+            if (now - lastTimeEmit >= 240) {
+              lastTimeEmit = now;
+              emit("timeupdate");
+            }
+          }
+          break;
+        case "duration":
+          if (typeof v === "number" && v > 0) {
+            var first = !(dur > 0);
+            dur = v;
+            if (!first) emit("durationchange");
+          }
+          break;
+        case "pause":
+          if (v === paused) break;
+          paused = !!v;
+          if (!loaded2) break;
+          if (paused) emit("pause");else {
+            emit("play");
+            emit("playing");
+          }
+          break;
+        case "paused-for-cache":
+          if (!loaded2) break;
+          if (v && !buffering) {
+            buffering = true;
+            emit("waiting");
+          } else if (!v && buffering) {
+            buffering = false;
+            emit("canplay");
+            if (!paused) emit("playing");
+          }
+          break;
+        case "eof-reached":
+          if (v === true && loaded2 && !ended) {
+            ended = true;
+            paused = true;
+            emit("pause");
+            emit("ended");
+          }
+          break;
+        case "track-list":
+          tracks2 = Array.isArray(v) ? v : [];
+          break;
+        case "sub-text":
+          if (!textOn || !subCb) break;
+          {
+            var text = String(v || "");
+            if (text === lastText) break;
+            lastText = text;
+            subCb({
+              text: "",
+              duration: 0
+            });
+            if (text) subCb({
+              text: text,
+              duration: 6e4
+            });
+          }
+          break;
+        case "demuxer-cache-time":
+          cacheTime = typeof v === "number" ? v : 0;
+          break;
+        case "video-params":
+          if (v && _typeof(v) === "object") {
+            st.width = v.w || 0;
+            st.height = v.h || 0;
+          }
+          break;
+        case "video-bitrate":
+          st.bitrate = +v || 0;
+          break;
+        case "estimated-vf-fps":
+          st.fps = +v || 0;
+          break;
+        case "cache-speed":
+          st.bandwidth = (+v || 0) * 8;
+          break;
+        case "hwdec-current":
+          st.hwdec = String(v || "");
+          break;
+        default:
+          break;
+      }
+    }
+    function onEvent(m) {
+      if (!m || _typeof(m) !== "object") return;
+      if (m.event === "property-change") return onProp(m.name, m.data);
+      var gen = generation;
+      if (m.event === "file-loaded") {
+        loaded2 = true;
+        ended = false;
+        buffering = false;
+        emit("loadedmetadata");
+        emit("loadeddata");
+        emit("canplay");
+        if (pendingSeek !== null) {
+          var s = pendingSeek;
+          pendingSeek = null;
+          doSeek(s);
+        }
+        applyFit();
+        if (wantPlay && gen === generation) setProp("pause", false);
+      } else if (m.event === "end-file") {
+        if (m.reason === "error" && src) {
+          error = {
+            code: 4,
+            message: "mpv: " + (m.file_error || "error")
+          };
+          log.warn("mpv end-file error", m.file_error);
+          emit("error");
+        }
+      } else if (m.event === "playback-restart") {
+        if (seeking) {
+          seeking = false;
+          emit("seeked");
+          emit("timeupdate");
+        }
+        if (buffering) {
+          buffering = false;
+          emit("canplay");
+        }
+        if (!paused) emit("playing");
+      } else if (m.event === "start-file") {
+        emit("loadstart");
+      }
+    }
+    var seeking = false;
+    function doSeek(sec) {
+      seeking = true;
+      cur = sec;
+      emit("seeking");
+      command(["seek", sec, "absolute+exact"]);
+    }
+    function open2(url2) {
+      generation++;
+      src = url2;
+      loaded2 = false;
+      ended = false;
+      error = null;
+      cur = 0;
+      dur = NaN;
+      pendingSeek = null;
+      textOn = false;
+      lastText = "";
+      tracks2 = [];
+      wantPlay = !!api2.autoplay;
+      if (!url2) {
+        command(["stop"]);
+        emit("emptied");
+        return;
+      }
+      buffering = true;
+      emit("waiting");
+      setProp("pause", true).then(function () {
+        paused = true;
+        return command(["loadfile", url2, "replace"]);
+      });
+    }
+    function applyFit() {
+      setProp("keepaspect", fit !== "fill");
+      setProp("panscan", fit === "zoom" ? 1 : 0);
+    }
+    function trackList(type) {
+      return tracks2.filter(function (tr) {
+        return tr.type === type;
+      });
+    }
+    window.__TAURI__.event.listen("mpv", function (e) {
+      var m = e && e.payload;
+      if (typeof m === "string") {
+        try {
+          m = JSON.parse(m);
+        } catch (err) {
+          return;
+        }
+      }
+      onEvent(m);
+    }).then(function (fn) {
+      unlisten = fn;
+    });
+    invoke("mpv_observe", {
+      names: OBSERVED
+    }).catch(function (e) {
+      return log.warn("mpv observe", e);
+    });
+    var api2 = {
+      node: node,
+      isAVPlay: true,
+      isMpv: true,
+      mediaId: "",
+      preload: "auto",
+      autoplay: false,
+      setFit: function setFit(mode) {
+        fit = mode || "original";
+        if (loaded2) applyFit();
+      },
+      stats: function stats() {
+        return {
+          width: st.width,
+          height: st.height,
+          codec: st.codec || videoCodec(),
+          fps: st.fps,
+          bitrate: st.bitrate,
+          bandwidth: st.bandwidth,
+          hwdec: st.hwdec
+        };
+      },
+      addEventListener: function addEventListener(type, fn) {
+        (listeners[type] = listeners[type] || []).push(fn);
+      },
+      removeEventListener: function removeEventListener(type, fn) {
+        var l = listeners[type];
+        if (l) listeners[type] = l.filter(function (x) {
+          return x !== fn;
+        });
+      },
+      play: function play() {
+        wantPlay = true;
+        if (!loaded2) return Promise.resolve();
+        if (ended) {
+          ended = false;
+          doSeek(0);
+        }
+        setProp("pause", false);
+        return Promise.resolve();
+      },
+      pause: function pause() {
+        wantPlay = false;
+        setProp("pause", true);
+      },
+      load: function load() {},
+      removeAttribute: function removeAttribute(name) {
+        if (name === "src") {
+          wantPlay = false;
+          generation++;
+          src = "";
+          loaded2 = false;
+          command(["stop"]);
+        }
+      },
+      audioTrackList: function audioTrackList() {
+        return trackList("audio").map(function (tr) {
+          return {
+            language: tr.lang || "",
+            label: tr.title || "",
+            channels: tr["demux-channel-count"] || 0,
+            codec: tr.codec || "",
+            enabled: !!tr.selected
+          };
+        });
+      },
+      selectAudio: function selectAudio(position) {
+        var tr = trackList("audio")[position];
+        if (!tr) return false;
+        setProp("aid", tr.id);
+        return true;
+      },
+      textTrackList: function textTrackList() {
+        return trackList("sub").map(function (tr) {
+          return {
+            language: tr.lang || "",
+            label: tr.title || "",
+            codec: tr.codec || "",
+            index: tr.id
+          };
+        });
+      },
+      selectText: function selectText(position) {
+        var tr = trackList("sub")[position];
+        if (!tr) return false;
+        textOn = true;
+        lastText = "";
+        var picture = isPictureSub(tr.codec);
+        setProp("sub-visibility", picture);
+        setProp("sid", tr.id);
+        return true;
+      },
+      disableText: function disableText() {
+        textOn = false;
+        setProp("sid", "no");
+      },
+      onSubtitle: function onSubtitle(fn) {
+        subCb = fn;
+      },
+      // Volume 0-100 (mpv's own; the PC's master volume is untouched).
+      setVolume: function setVolume(v) {
+        setProp("volume", Math.max(0, Math.min(130, +v || 0)));
+      },
+      setSpeed: function setSpeed(v) {
+        setProp("speed", +v || 1);
+      },
+      destroy: function destroy() {
+        wantPlay = false;
+        generation++;
+        command(["stop"]);
+        if (unlisten) unlisten();
+        Object.keys(listeners).forEach(function (k) {
+          return delete listeners[k];
+        });
+      }
+    };
+    function videoCodec() {
+      var v = trackList("video").filter(function (x) {
+        return x.selected;
+      })[0];
+      return v ? v.codec || "" : "";
+    }
+    Object.defineProperty(api2, "src", {
+      get: function get() {
+        return src;
+      },
+      set: function set(v) {
+        return open2(String(v || ""));
+      }
+    });
+    Object.defineProperty(api2, "currentSrc", {
+      get: function get() {
+        return src;
+      }
+    });
+    Object.defineProperty(api2, "currentTime", {
+      get: function get() {
+        return cur;
+      },
+      set: function set(sec) {
+        var s = Math.max(0, Number(sec) || 0);
+        ended = false;
+        if (!loaded2) {
+          pendingSeek = s;
+          cur = s;
+          return;
+        }
+        doSeek(s);
+      }
+    });
+    Object.defineProperty(api2, "duration", {
+      get: function get() {
+        return dur > 0 ? dur : NaN;
+      }
+    });
+    Object.defineProperty(api2, "paused", {
+      get: function get() {
+        return paused || !loaded2;
+      }
+    });
+    Object.defineProperty(api2, "ended", {
+      get: function get() {
+        return ended;
+      }
+    });
+    Object.defineProperty(api2, "error", {
+      get: function get() {
+        return error;
+      }
+    });
+    Object.defineProperty(api2, "readyState", {
+      get: function get() {
+        return loaded2 ? buffering ? 2 : 4 : 0;
+      }
+    });
+    Object.defineProperty(api2, "networkState", {
+      get: function get() {
+        return src ? 2 : 0;
+      }
+    });
+    Object.defineProperty(api2, "videoWidth", {
+      get: function get() {
+        return st.width;
+      }
+    });
+    Object.defineProperty(api2, "videoHeight", {
+      get: function get() {
+        return st.height;
+      }
+    });
+    Object.defineProperty(api2, "buffered", {
+      get: function get() {
+        return cacheTime > 0 ? {
+          length: 1,
+          start: function start() {
+            return cur;
+          },
+          end: function end() {
+            return cacheTime;
+          }
+        } : {
+          length: 0,
+          start: function start() {
+            return 0;
+          },
+          end: function end() {
+            return 0;
+          }
+        };
+      }
+    });
+    Object.defineProperty(api2, "audioTracks", {
+      get: function get() {
+        return null;
+      }
+    });
+    return api2;
+  }
+
   // src/js/api/tracker.js
   var TRAKT_API = "https://api.trakt.tv";
   var SIMKL_API = "https://api.simkl.com";
@@ -15038,8 +15566,9 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     var stream = opts.stream;
     var settings2 = settings();
     var isLive = !!opts.live || /^live:/.test(String(meta && meta.id || ""));
-    var useAV = settings2.playerEngine !== "html5" && available();
-    var videoEl = useAV ? create() : h("video", {
+    var useMpv = available2();
+    var useAV = useMpv || settings2.playerEngine !== "html5" && available();
+    var videoEl = useMpv ? create2() : useAV ? create() : h("video", {
       preload: "auto"
     });
     var videoNode = useAV ? videoEl.node : videoEl;
@@ -15128,9 +15657,16 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         return fitMenu();
       }
     });
+    var enhanceBtn = h("div.btn", {
+      focusable: true,
+      html: '<span class="ico">✨</span>' + t("Melhorar"),
+      onSelect: function onSelect() {
+        return enhanceMenu();
+      }
+    });
     var buttons = h("div.p-buttons", {
       "data-group": ""
-    }, [playBtn, audioBtn, subsBtn, srcBtn, chapBtn, fitBtn, sleepBtn, clockBtn, statsBtn, nextBtn]);
+    }, [playBtn, audioBtn, subsBtn, srcBtn, chapBtn, fitBtn].concat(useMpv ? [enhanceBtn] : [], [sleepBtn, clockBtn, statsBtn, nextBtn]));
     var spinner = h("div.p-center", null, h("div.spinner"));
     var msgEl = h("div.p-msg");
     var skipFill = h("i");
@@ -15208,7 +15744,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     }
     function fitMenu() {
       var cur = settings().pictureSize || "original";
-      menu(t("Tamanho da imagem"), FITS.map(function (f) {
+      menu2(t("Tamanho da imagem"), FITS.map(function (f) {
         return {
           label: t(f.label),
           value: f.id,
@@ -15224,6 +15760,46 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       });
     }
     applyFit(settings2.pictureSize || "original");
+    if (useMpv) applyEnhance(settings2);
+    function enhanceMenu() {
+      var s = Object.assign({}, ENHANCE_DEFAULTS, settings());
+      var onOff = function onOff(v) {
+        return v ? t("Ligado") : t("Desligado");
+      };
+      var COLORS4 = {
+        original: t("Original"),
+        vivid: t("Vivo"),
+        cinema: t("Cinema")
+      };
+      menu2(t("Melhorar imagem e som"), [{
+        label: t("Movimento suave") + ": " + onOff(s.pcSmooth),
+        value: "smooth"
+      }, {
+        label: t("Som noturno") + ": " + onOff(s.pcNightAudio),
+        value: "night"
+      }, {
+        label: t("Cores") + ": " + (COLORS4[s.pcColor] || COLORS4.original),
+        value: "color"
+      }, {
+        label: t("Alta qualidade") + ": " + onOff(s.pcQuality === "high"),
+        value: "quality"
+      }], {
+        onPick: function onPick(v) {
+          var ch = {};
+          if (v === "smooth") ch.pcSmooth = !s.pcSmooth;
+          if (v === "night") ch.pcNightAudio = !s.pcNightAudio;
+          if (v === "color") ch.pcColor = {
+            original: "vivid",
+            vivid: "cinema",
+            cinema: "original"
+          }[s.pcColor] || "vivid";
+          if (v === "quality") ch.pcQuality = s.pcQuality === "high" ? "normal" : "high";
+          saveSettings(ch);
+          applyEnhance(settings());
+          setTimeout(enhanceMenu, 50);
+        }
+      });
+    }
     var nextFilm = null;
     var filmCardShown = false;
     var imdbOf2 = function imdbOf2() {
@@ -15272,6 +15848,31 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       });
     }
     var alive = true;
+    var view = null;
+    var openMenus = [];
+    var lastFail = null;
+    function closeMenus() {
+      var list4 = openMenus;
+      openMenus = [];
+      list4.forEach(function (m) {
+        return m.close();
+      });
+    }
+    function menu2(title, items3, o) {
+      if (!alive || view && currentView() !== view) return null;
+      closeMenus();
+      var oo = o || {};
+      var m = menu(title, items3, Object.assign({}, oo, {
+        onClose: function onClose() {
+          openMenus = openMenus.filter(function (x) {
+            return x !== m;
+          });
+          if (oo.onClose) oo.onClose();
+        }
+      }));
+      openMenus.push(m);
+      return m;
+    }
     var controlsOn = false;
     var hideTimer = null;
     var ticker = null;
@@ -15519,6 +16120,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       loadSegments();
     });
     videoEl.addEventListener("playing", function () {
+      lastFail = null;
       if (!hasPlayed) scheduleAudioPick();
       if (!hasPlayed) showAge();
       hasPlayed = true;
@@ -15633,7 +16235,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       if (videoEl.isAVPlay && videoEl.stats) st = videoEl.stats();
       var w = st.width || videoEl.videoWidth;
       var hh = st.height || videoEl.videoHeight;
-      add2(t("Player"), videoEl.isAVPlay ? "Samsung AVPlay" : "HTML5");
+      add2(t("Player"), videoEl.isMpv ? "mpv" + (st.hwdec && st.hwdec !== "no" ? " (" + st.hwdec + ")" : "") : videoEl.isAVPlay ? "Samsung AVPlay" : "HTML5");
       add2(t("Resolução"), w && hh ? w + "×" + hh + (hh >= 2e3 ? " (4K)" : hh >= 1e3 ? " (1080p)" : hh >= 700 ? " (720p)" : "") : "");
       add2(t("Codec"), st.codec);
       add2("FPS", st.fps ? Math.round(st.fps * 100) / 100 : "");
@@ -15729,7 +16331,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         value: -1,
         checked: sleepAt === -1
       }];
-      menu(t("Dormir") + (left ? " · " + t("faltam {n} min", {
+      menu2(t("Dormir") + (left ? " · " + t("faltam {n} min", {
         n: left
       }) : ""), opts2, {
         onPick: function onPick(v) {
@@ -15761,7 +16363,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         list4.forEach(function (c, i) {
           return c.start <= now + 0.5 && (cur = i);
         });
-        menu(t("Capítulos"), list4.map(function (c, i) {
+        menu2(t("Capítulos"), list4.map(function (c, i) {
           return {
             label: c.title || t("Capítulo {n}", {
               n: i + 1
@@ -15956,7 +16558,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       var err = videoEl.error;
       log.warn("Erro de vídeo", err && err.code, err && err.message, mediaUrl);
       if (!alive) return;
-      if (videoEl.isAVPlay && !hasPlayed && err && /^open:/.test(err.message || "")) {
+      if (videoEl.isAVPlay && !videoEl.isMpv && !hasPlayed && err && /^open:/.test(err.message || "")) {
         saveSettings({
           playerEngine: "html5"
         });
@@ -16087,7 +16689,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     });
     function stuckMenu(pos) {
       showSpinner(false);
-      menu(t("O vídeo parou de carregar"), [{
+      menu2(t("O vídeo parou de carregar"), [{
         label: t("Tentar de novo"),
         sub: t("Reabre o vídeo em {time}", {
           time: fmtTime(pos)
@@ -16177,6 +16779,11 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       }, 300);
     }
     function fail(text, offerTranscode) {
+      if (!alive) return;
+      lastFail = {
+        text: text,
+        offer: offerTranscode
+      };
       showSpinner(false);
       var box2 = h("div", null, [text, h("small", {
         text: t("Tente outra fonte (de preferência MP4/MKV com H.264 ou HEVC e áudio AAC/AC3).")
@@ -16196,9 +16803,10 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         label: t("Voltar"),
         value: "back"
       });
-      menu(t("Problema na reprodução"), opts2, {
+      menu2(t("Problema na reprodução"), opts2, {
         center: true,
         onPick: function onPick(v) {
+          lastFail = null;
           if (v === "hls") transcode();else if (v === "src") sourcesMenu();else pop();
         }
       });
@@ -16267,7 +16875,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         label: t("Escondido"),
         value: "off"
       }];
-      menu(t('Hora e "Termina às"'), list4.map(function (x) {
+      menu2(t('Hora e "Termina às"'), list4.map(function (x) {
         return Object.assign({
           checked: x.value === cur
         }, x);
@@ -16637,7 +17245,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
           };
         });
       }
-      menu(t("Áudio"), list4, {
+      menu2(t("Áudio"), list4, {
         empty: isAvailable() || videoEl.isAVPlay ? t("Só uma faixa de áudio.") : t("Para listar as faixas, conecte o servidor do PC em Ajustes."),
         onPick: function onPick(i) {
           selectEmbeddedAudio(i);
@@ -16765,7 +17373,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
           kind: "size"
         }
       });
-      menu(t("Legendas"), opts2, {
+      menu2(t("Legendas"), opts2, {
         empty: addonSubs === null ? t("Carregando legendas...") : t("Nenhuma legenda."),
         onPick: function onPick(v) {
           if (v.kind === "off" || v.kind === "embedded" || v.kind === "addon" || v.kind === "avtext") autoDone.sub = true;
@@ -16782,7 +17390,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     }
     function delayMenu() {
       var vals = [-5, -3, -2, -1, -0.5, -0.25, 0, 0.25, 0.5, 1, 2, 3, 5];
-      menu(t("Atraso da legenda"), vals.map(function (v) {
+      menu2(t("Atraso da legenda"), vals.map(function (v) {
         return {
           label: (v > 0 ? "+" : "") + v + "s",
           sub: v < 0 ? t("Legenda aparece antes") : v > 0 ? t("Legenda aparece depois") : t("Sem ajuste"),
@@ -16889,7 +17497,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     function sizeMenu() {
       var vals = [70, 85, 100, 115, 130, 150];
       var cur = settings().subtitleSize || 100;
-      menu(t("Tamanho da legenda"), vals.map(function (v) {
+      menu2(t("Tamanho da legenda"), vals.map(function (v) {
         return {
           label: v + "%",
           value: v,
@@ -16914,7 +17522,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
           checked: s === stream
         };
       });
-      menu(t("Fontes"), list4, {
+      menu2(t("Fontes"), list4, {
         onPick: function onPick(i) {
           var s = opts.streams[i];
           if (!s || s === stream) return;
@@ -17061,7 +17669,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       saveProgress2();
       pop();
     }
-    return {
+    view = {
       el: el,
       onKey: onKey,
       onShow: function onShow() {
@@ -17092,6 +17700,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       },
       destroy: function destroy() {
         alive = false;
+        closeMenus();
         clearInterval(timeTimer);
         try {
           var d = videoEl.duration;
@@ -17123,6 +17732,15 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         }
       }
     };
+    var baseShow = view.onShow;
+    view.onShow = function () {
+      baseShow.apply(this, arguments);
+      if (lastFail && alive && !openMenus.length) setTimeout(function () {
+        return lastFail && fail(lastFail.text, lastFail.offer);
+      }, 300);
+    };
+    view.onHide = closeMenus;
+    return view;
   }
 
   // src/js/views/person.js
@@ -17273,7 +17891,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       frame.src = "https://www.youtube-nocookie.com/embed/" + ids2[index2] + "?" + params;
       playing3 = true;
     }
-    function command(func, args) {
+    function command2(func, args) {
       try {
         frame.contentWindow.postMessage(JSON.stringify({
           event: "command",
@@ -17300,7 +17918,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         showHint();
         if (k === KEY.PLAYPAUSE || k === KEY.PLAY || k === KEY.PAUSE || k === KEY.ENTER) {
           playing3 = k === KEY.PLAY ? true : k === KEY.PAUSE ? false : !playing3;
-          command(playing3 ? "playVideo" : "pauseVideo");
+          command2(playing3 ? "playVideo" : "pauseVideo");
           return true;
         }
         if ((k === KEY.RIGHT || k === KEY.FF) && ids2.length > 1) {
@@ -30688,7 +31306,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
   var REPO = "moahmmed597/7M-Samsung";
   var REPO_URL = "https://github.com/" + REPO;
   var VERSION = "1.2.0";
-  var BUILD = "2026-11-30T20:25:00.216Z";
+  var BUILD = "2026-11-30T21:34:02.412Z";
   var RAW = "https://raw.githubusercontent.com/" + REPO + "/main/";
   var PURGE = "https://purge.jsdelivr.net/gh/" + REPO + "/";
   var FILES = ["package.json", "dist/index.html", "dist/loader.js", "dist/app.js", "dist/app.css", "dist/remote-service.js", "dist/build.json"];
@@ -34158,6 +34776,113 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     };
   }
 
+  // src/js/lib/desktop.js
+  function playUrl(url2) {
+    var u = String(url2 || "").trim();
+    if (!u) return;
+    var name = decodeURIComponent(u.split(/[\\/]/).pop() || u).replace(/\?.*$/, "");
+    var id = "live:pc:" + u;
+    openPlayer({
+      meta: {
+        id: id,
+        type: "movie",
+        name: name
+      },
+      video: {
+        id: id,
+        title: name
+      },
+      stream: {
+        url: u,
+        name: name
+      },
+      live: true
+    });
+  }
+  var MAP = {
+    32: 179,
+    112: 403,
+    113: 404,
+    114: 405,
+    115: 406
+  };
+  function typing(t2) {
+    return t2 && (t2.tagName === "INPUT" || t2.tagName === "TEXTAREA" || t2.isContentEditable);
+  }
+  function install3() {
+    window.__kai7m = {
+      playUrl: playUrl
+    };
+    if (!isDesktop()) return;
+    document.documentElement.classList.add("desktop");
+    var T = window.__TAURI__;
+    T.event.listen("tauri://drag-drop", function (e) {
+      var p = e && e.payload && e.payload.paths;
+      if (p && p.length) playUrl(p[0]);
+    });
+    document.addEventListener("paste", function (e) {
+      if (typing(e.target)) return;
+      var text = e.clipboardData && e.clipboardData.getData("text");
+      if (/^(https?:\/\/|[a-z]:\\)/i.test(String(text || "").trim())) playUrl(text);
+    });
+    T.core.invoke("startup_file").then(function (f) {
+      if (!f) return;
+      var tries = 0;
+      var _wait = function wait2() {
+        var v = currentView();
+        if (!needsPicker() && v && v.tabId && !document.querySelector(".modal")) return playUrl(f);
+        if (++tries < 600) setTimeout(_wait, 1e3);
+      };
+      setTimeout(_wait, 1500);
+    }).catch(function () {});
+    window.addEventListener("keydown", function (e) {
+      if (e.keyCode === 122) {
+        e.preventDefault();
+        e.stopPropagation();
+        window.__TAURI__.core.invoke("toggle_fullscreen").catch(function () {});
+        return;
+      }
+      var to = MAP[e.keyCode];
+      if (!to || typing(e.target) || e.__kaiMapped) return;
+      e.preventDefault();
+      e.stopPropagation();
+      ["keydown"].forEach(function (type) {
+        var ev = new KeyboardEvent(type, {
+          bubbles: true,
+          cancelable: true
+        });
+        Object.defineProperty(ev, "keyCode", {
+          get: function get() {
+            return to;
+          }
+        });
+        Object.defineProperty(ev, "which", {
+          get: function get() {
+            return to;
+          }
+        });
+        ev.__kaiMapped = true;
+        document.dispatchEvent(ev);
+      });
+    }, true);
+    window.addEventListener("keyup", function (e) {
+      if (MAP[e.keyCode] && !typing(e.target) && !e.__kaiMapped) {
+        e.stopPropagation();
+        var ev = new KeyboardEvent("keyup", {
+          bubbles: true,
+          cancelable: true
+        });
+        Object.defineProperty(ev, "keyCode", {
+          get: function get() {
+            return MAP[e.keyCode];
+          }
+        });
+        ev.__kaiMapped = true;
+        document.dispatchEvent(ev);
+      }
+    }, true);
+  }
+
   // src/js/lib/screensaver.js
   var SLIDE_MS = 12e3;
   var lastKey = Date.now();
@@ -34300,6 +35025,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     if (s.devlogUrl) log.setRemote(s.devlogUrl);
     log.info("Iniciando", navigator.userAgent);
     registerTizenKeys();
+    install3();
     var offline = document.createElement("div");
     offline.className = "offline-screen";
     offline.innerHTML = '<div class="off-ico">⟲</div><div class="off-t"></div><div class="off-s"></div>';

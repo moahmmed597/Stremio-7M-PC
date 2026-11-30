@@ -1433,4 +1433,13 @@ export const EN = {
   "Mostrar de novo": "Unhide",
   "Botão Esconder nos títulos": "Hide button on titles",
   "Mostra o botão 🚫 Esconder na página de cada título (pede confirmação)": "Shows the 🚫 Hide button on every title's page (asks to confirm)",
+  // Windows app (mpv)
+  'Melhorar': 'Enhance',
+  'Melhorar imagem e som': 'Picture and sound',
+  'Vivo': 'Vivid',
+  'Cinema': 'Cinema',
+  'Movimento suave': 'Motion smoothing',
+  'Som noturno': 'Night audio',
+  'Cores': 'Colours',
+  'Alta qualidade': 'High quality',
 };

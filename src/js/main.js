@@ -34,6 +34,7 @@ import { toast, confirmDialog } from './ui.js';
 import * as profiles from './views/profiles.js';
 import { openLogin } from './views/login.js';
 import { registerTizenKeys } from './lib/platform.js';
+import * as desktop from './lib/desktop.js';
 import * as phone from './lib/phone.js';
 import * as theme from './lib/theme.js';
 import * as screensaver from './lib/screensaver.js';
@@ -52,6 +53,7 @@ function boot() {
   log.info('Iniciando', navigator.userAgent);
 
   registerTizenKeys();
+  desktop.install();
   // No internet: a calm screen with "Try again" instead of empty rows (idea from Stream Goat).
   const offline = document.createElement('div');
   offline.className = 'offline-screen';

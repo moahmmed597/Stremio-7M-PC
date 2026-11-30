@@ -12,7 +12,7 @@ import * as server from '../api/server.js';
 import * as addons from '../api/addons.js';
 import * as stremio from '../api/stremio.js';
 import * as skip from '../api/skip.js';
-import { menu, toast, fmtTime, timeHM, card } from '../ui.js';
+import { menu as uiMenu, toast, fmtTime, timeHM, card } from '../ui.js';
 import * as extras from '../api/extras.js';
 import * as parental from '../api/parental.js';
 import * as router from '../router.js';
@@ -22,6 +22,7 @@ import { t, epLabel } from '../lib/i18n.js';
 import * as watched from '../lib/watched.js';
 import * as phone from '../lib/phone.js';
 import * as avvideo from '../lib/avvideo.js';
+import * as mpvvideo from '../lib/mpvvideo.js';
 import * as tracker from '../api/tracker.js';
 import * as chapters from '../lib/chapters.js';
 import * as subdl from '../api/subdl.js';
@@ -97,8 +98,10 @@ function PlayerView(opts) {
   const isLive = !!opts.live || /^live:/.test(String((meta && meta.id) || ''));
 
   // Samsung: AVPlay (switches audio tracks); elsewhere or if turned off: the page's <video>.
-  const useAV = settings.playerEngine !== 'html5' && avvideo.available();
-  const videoEl = useAV ? avvideo.create() : h('video', { preload: 'auto' });
+  // Windows app: mpv (every codec, audio and subtitle tracks), the same way as AVPlay.
+  const useMpv = mpvvideo.available();
+  const useAV = useMpv || (settings.playerEngine !== 'html5' && avvideo.available());
+  const videoEl = useMpv ? mpvvideo.create() : useAV ? avvideo.create() : h('video', { preload: 'auto' });
   const videoNode = useAV ? videoEl.node : videoEl;
   if (useAV) document.documentElement.classList.add('av-playing');
   const subsEl = h('div.subs');
@@ -121,7 +124,9 @@ function PlayerView(opts) {
   const clockBtn = h('div.btn', { focusable: true, html: '<span class="ico">◷</span>' + t('Hora'), onSelect: () => clockMenu() });
   const statsBtn = h('div.btn', { focusable: true, html: '<span class="ico">ℹ</span>' + t('Info'), onSelect: () => toggleStats() });
   const fitBtn = h('div.btn', { focusable: true, html: '<span class="ico">⛶</span>' + t('Tela'), onSelect: () => fitMenu() });
-  const buttons = h('div.p-buttons', { 'data-group': '' }, [playBtn, audioBtn, subsBtn, srcBtn, chapBtn, fitBtn, sleepBtn, clockBtn, statsBtn, nextBtn]);
+  // Windows app only: picture and sound options that need mpv (motion smoothing, night audio...).
+  const enhanceBtn = h('div.btn', { focusable: true, html: '<span class="ico">✨</span>' + t('Melhorar'), onSelect: () => enhanceMenu() });
+  const buttons = h('div.p-buttons', { 'data-group': '' }, [playBtn, audioBtn, subsBtn, srcBtn, chapBtn, fitBtn].concat(useMpv ? [enhanceBtn] : [], [sleepBtn, clockBtn, statsBtn, nextBtn]));
   const spinner = h('div.p-center', null, h('div.spinner'));
   const msgEl = h('div.p-msg');
   const skipFill = h('i');
@@ -185,6 +190,31 @@ function PlayerView(opts) {
   }
   applyFit(settings.pictureSize || 'original');
 
+  // ---------- PC: picture and sound (mpv) ----------
+  if (useMpv) mpvvideo.applyEnhance(settings);
+  function enhanceMenu() {
+    const s = Object.assign({}, mpvvideo.ENHANCE_DEFAULTS, store.settings());
+    const onOff = (v) => (v ? t('Ligado') : t('Desligado'));
+    const COLORS = { original: t('Original'), vivid: t('Vivo'), cinema: t('Cinema') };
+    menu(t('Melhorar imagem e som'), [
+      { label: t('Movimento suave') + ': ' + onOff(s.pcSmooth), value: 'smooth' },
+      { label: t('Som noturno') + ': ' + onOff(s.pcNightAudio), value: 'night' },
+      { label: t('Cores') + ': ' + (COLORS[s.pcColor] || COLORS.original), value: 'color' },
+      { label: t('Alta qualidade') + ': ' + onOff(s.pcQuality === 'high'), value: 'quality' },
+    ], {
+      onPick: (v) => {
+        const ch = {};
+        if (v === 'smooth') ch.pcSmooth = !s.pcSmooth;
+        if (v === 'night') ch.pcNightAudio = !s.pcNightAudio;
+        if (v === 'color') ch.pcColor = { original: 'vivid', vivid: 'cinema', cinema: 'original' }[s.pcColor] || 'vivid';
+        if (v === 'quality') ch.pcQuality = s.pcQuality === 'high' ? 'normal' : 'high';
+        store.saveSettings(ch);
+        mpvvideo.applyEnhance(store.settings());
+        setTimeout(enhanceMenu, 50);
+      },
+    });
+  }
+
   // ---------- Next film of the saga and the age notice (films and shows, not live) ----------
   let nextFilm = null;
   let filmCardShown = false;
@@ -212,6 +242,30 @@ function PlayerView(opts) {
   }
 
   let alive = true;
+  // Menus of this player. One at a time; only while the player is alive and the screen on top (a
+  // "Playback problem" box opened over the profile picker trapped the remote); closed when the
+  // player is hidden or closed. A failure box hidden that way comes back when the player shows again.
+  let view = null;
+  let openMenus = [];
+  let lastFail = null;
+  function closeMenus() {
+    const list = openMenus;
+    openMenus = [];
+    list.forEach((m) => m.close());
+  }
+  function menu(title, items, o) {
+    if (!alive || (view && router.currentView() !== view)) return null;
+    closeMenus();
+    const oo = o || {};
+    const m = uiMenu(title, items, Object.assign({}, oo, {
+      onClose: () => {
+        openMenus = openMenus.filter((x) => x !== m);
+        if (oo.onClose) oo.onClose();
+      },
+    }));
+    openMenus.push(m);
+    return m;
+  }
   let controlsOn = false;
   let hideTimer = null;
   let ticker = null;
@@ -439,6 +493,7 @@ function PlayerView(opts) {
     loadSegments();
   });
   videoEl.addEventListener('playing', () => {
+    lastFail = null;
     if (!hasPlayed) scheduleAudioPick();
     if (!hasPlayed) showAge();
     hasPlayed = true;
@@ -542,7 +597,7 @@ function PlayerView(opts) {
     if (videoEl.isAVPlay && videoEl.stats) st = videoEl.stats();
     const w = st.width || videoEl.videoWidth;
     const hh = st.height || videoEl.videoHeight;
-    add(t('Player'), videoEl.isAVPlay ? 'Samsung AVPlay' : 'HTML5');
+    add(t('Player'), videoEl.isMpv ? 'mpv' + (st.hwdec && st.hwdec !== 'no' ? ' (' + st.hwdec + ')' : '') : videoEl.isAVPlay ? 'Samsung AVPlay' : 'HTML5');
     add(t('Resolução'), w && hh ? w + '×' + hh + (hh >= 2000 ? ' (4K)' : hh >= 1000 ? ' (1080p)' : hh >= 700 ? ' (720p)' : '') : '');
     add(t('Codec'), st.codec);
     add('FPS', st.fps ? Math.round(st.fps * 100) / 100 : '');
@@ -825,7 +880,7 @@ function PlayerView(opts) {
     log.warn('Erro de vídeo', err && err.code, err && err.message, mediaUrl);
     if (!alive) return;
     // AVPlay itself unusable on this TV (not just this file): use the browser player from now on.
-    if (videoEl.isAVPlay && !hasPlayed && err && /^open:/.test(err.message || '')) {
+    if (videoEl.isAVPlay && !videoEl.isMpv && !hasPlayed && err && /^open:/.test(err.message || '')) {
       store.saveSettings({ playerEngine: 'html5' });
       toast(t('Usando o player do navegador nesta TV.'));
       router.pop();
@@ -1061,6 +1116,8 @@ function PlayerView(opts) {
   }
 
   function fail(text, offerTranscode) {
+    if (!alive) return;
+    lastFail = { text: text, offer: offerTranscode };
     showSpinner(false);
     const box = h('div', null, [text, h('small', { text: t('Tente outra fonte (de preferência MP4/MKV com H.264 ou HEVC e áudio AAC/AC3).') })]);
     clear(msgEl);
@@ -1071,6 +1128,7 @@ function PlayerView(opts) {
     menu(t('Problema na reprodução'), opts2, {
       center: true,
       onPick: (v) => {
+        lastFail = null;
         if (v === 'hls') transcode();
         else if (v === 'src') sourcesMenu();
         else router.pop();
@@ -1852,7 +1910,7 @@ function PlayerView(opts) {
     router.pop();
   }
 
-  return {
+  view = {
     el: el,
     onKey: onKey,
     onShow: () => {
@@ -1882,6 +1940,7 @@ function PlayerView(opts) {
     },
     destroy: () => {
       alive = false;
+      closeMenus();
       clearInterval(timeTimer);
       // Rate after watching: a film watched to the end (once per film).
       try {
@@ -1916,4 +1975,11 @@ function PlayerView(opts) {
       }
     },
   };
+  const baseShow = view.onShow;
+  view.onShow = function () {
+    baseShow.apply(this, arguments);
+    if (lastFail && alive && !openMenus.length) setTimeout(() => lastFail && fail(lastFail.text, lastFail.offer), 300);
+  };
+  view.onHide = closeMenus;
+  return view;
 }

@@ -1433,4 +1433,13 @@ export const AR = {
   "Mostrar de novo": "إظهار",
   "Botão Esconder nos títulos": "زر «إخفاء» في صفحة الأعمال",
   "Mostra o botão 🚫 Esconder na página de cada título (pede confirmação)": "يطلّع زر 🚫 إخفاء في صفحة كل عمل (يطلب تأكيد)",
+  // Windows app (mpv)
+  'Melhorar': 'تحسين',
+  'Melhorar imagem e som': 'تحسين الصورة والصوت',
+  'Vivo': 'زاهي',
+  'Cinema': 'سينما',
+  'Movimento suave': 'حركة ناعمة',
+  'Som noturno': 'صوت ليلي',
+  'Cores': 'الألوان',
+  'Alta qualidade': 'جودة عالية',
 };

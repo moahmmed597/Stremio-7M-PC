@@ -10,6 +10,11 @@ export function isAndroid() {
   return typeof window.Stremio7MAndroid === 'object' || /Stremio7M-Android/.test(navigator.userAgent || '');
 }
 
+// Windows app (desktop/: Tauri + mpv). Its start page sets window.Stremio7MDesktop.
+export function isDesktop() {
+  return typeof window.Stremio7MDesktop === 'object' && !!(window.__TAURI__ && window.__TAURI__.core);
+}
+
 // Media and colour keys on Samsung must be registered before they reach the page.
 export function registerTizenKeys() {
   const input = window.tizen && window.tizen.tvinputdevice;
