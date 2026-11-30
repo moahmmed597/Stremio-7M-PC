@@ -12,7 +12,7 @@ import * as server from '../api/server.js';
 import * as addons from '../api/addons.js';
 import * as stremio from '../api/stremio.js';
 import * as skip from '../api/skip.js';
-import { menu as uiMenu, toast, fmtTime, timeHM, card } from '../ui.js';
+import { menu, toast, fmtTime, timeHM, card } from '../ui.js';
 import * as extras from '../api/extras.js';
 import * as parental from '../api/parental.js';
 import * as router from '../router.js';
@@ -242,30 +242,6 @@ function PlayerView(opts) {
   }
 
   let alive = true;
-  // Menus of this player. One at a time; only while the player is alive and the screen on top (a
-  // "Playback problem" box opened over the profile picker trapped the remote); closed when the
-  // player is hidden or closed. A failure box hidden that way comes back when the player shows again.
-  let view = null;
-  let openMenus = [];
-  let lastFail = null;
-  function closeMenus() {
-    const list = openMenus;
-    openMenus = [];
-    list.forEach((m) => m.close());
-  }
-  function menu(title, items, o) {
-    if (!alive || (view && router.currentView() !== view)) return null;
-    closeMenus();
-    const oo = o || {};
-    const m = uiMenu(title, items, Object.assign({}, oo, {
-      onClose: () => {
-        openMenus = openMenus.filter((x) => x !== m);
-        if (oo.onClose) oo.onClose();
-      },
-    }));
-    openMenus.push(m);
-    return m;
-  }
   let controlsOn = false;
   let hideTimer = null;
   let ticker = null;
@@ -493,7 +469,6 @@ function PlayerView(opts) {
     loadSegments();
   });
   videoEl.addEventListener('playing', () => {
-    lastFail = null;
     if (!hasPlayed) scheduleAudioPick();
     if (!hasPlayed) showAge();
     hasPlayed = true;
@@ -1116,8 +1091,6 @@ function PlayerView(opts) {
   }
 
   function fail(text, offerTranscode) {
-    if (!alive) return;
-    lastFail = { text: text, offer: offerTranscode };
     showSpinner(false);
     const box = h('div', null, [text, h('small', { text: t('Tente outra fonte (de preferência MP4/MKV com H.264 ou HEVC e áudio AAC/AC3).') })]);
     clear(msgEl);
@@ -1128,7 +1101,6 @@ function PlayerView(opts) {
     menu(t('Problema na reprodução'), opts2, {
       center: true,
       onPick: (v) => {
-        lastFail = null;
         if (v === 'hls') transcode();
         else if (v === 'src') sourcesMenu();
         else router.pop();
@@ -1910,7 +1882,7 @@ function PlayerView(opts) {
     router.pop();
   }
 
-  view = {
+  return {
     el: el,
     onKey: onKey,
     onShow: () => {
@@ -1940,7 +1912,6 @@ function PlayerView(opts) {
     },
     destroy: () => {
       alive = false;
-      closeMenus();
       clearInterval(timeTimer);
       // Rate after watching: a film watched to the end (once per film).
       try {
@@ -1975,11 +1946,4 @@ function PlayerView(opts) {
       }
     },
   };
-  const baseShow = view.onShow;
-  view.onShow = function () {
-    baseShow.apply(this, arguments);
-    if (lastFail && alive && !openMenus.length) setTimeout(() => lastFail && fail(lastFail.text, lastFail.offer), 300);
-  };
-  view.onHide = closeMenus;
-  return view;
 }
