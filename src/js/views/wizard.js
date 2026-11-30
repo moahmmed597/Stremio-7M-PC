@@ -9,12 +9,13 @@ import { toast, refreshProfileChips } from '../ui.js';
 import * as router from '../router.js';
 import { openLogin } from './login.js';
 import { t, current as currentLang } from '../lib/i18n.js';
+import { isDesktop } from '../lib/platform.js';
 
 export function maybeShowWizard() {
   const s = store.settings();
   if (s.wizardDone) return;
   // Quem já entrou na conta e configurou o servidor não precisa do assistente.
-  if (stremio.isLoggedIn() && s.serverUrl) {
+  if (stremio.isLoggedIn() && (s.serverUrl || isDesktop())) {
     store.saveSettings({ wizardDone: true });
     return;
   }
@@ -28,6 +29,7 @@ function WizardView() {
   let step = 0;
 
   function finish() {
+    if (isDesktop()) nameFromAccount();
     store.saveSettings({ wizardDone: true });
     router.pop();
     // A tela inicial (embaixo do assistente) recarrega com a conta/addons novos.
@@ -40,7 +42,20 @@ function WizardView() {
   }
 
   // Instalação nova: o primeiro passo é dar nome ao perfil.
-  const steps = (store.activeProfile().unnamed ? [stepName] : []).concat([stepAccount, stepServer, stepSubs]);
+  // On the PC (like Nuvio): sign in first, the profile takes the account's name, and the torrent
+  // server starts by itself, so no name or server step.
+  const steps = isDesktop()
+    ? [stepAccount, stepSubs]
+    : (store.activeProfile().unnamed ? [stepName] : []).concat([stepAccount, stepServer, stepSubs]);
+
+  function nameFromAccount() {
+    const p = store.activeProfile();
+    if (!p.unnamed) return;
+    const u = stremio.user();
+    const email = u && u.email;
+    store.updateProfile(p.id, email ? { name: email.split('@')[0], unnamed: false } : { unnamed: false });
+    refreshProfileChips();
+  }
 
   function render() {
     clear(card);
@@ -88,7 +103,13 @@ function WizardView() {
       h('div.actions', { 'data-group': '' }, [
         btn(t('Entrar na conta'), true, () =>
           openLogin(() => {
-            Promise.all([stremio.refreshUser().catch(() => {}), addons.load(true), stremio.getLibrary()]).then(next, next);
+            Promise.all([stremio.refreshUser().catch(() => {}), addons.load(true), stremio.getLibrary()]).then(
+              () => {
+                if (isDesktop()) nameFromAccount();
+                next();
+              },
+              next
+            );
           })
         ),
         btn(t('Pular'), false, next),

@@ -4,6 +4,8 @@ import { isDesktop } from './platform.js';
 import { openPlayer } from '../views/player.js';
 import { needsPicker } from '../views/profiles.js';
 import * as router from '../router.js';
+import * as store from './store.js';
+import * as server from '../api/server.js';
 
 // Plays a file on the PC or a video link (dropped on the window, pasted with Ctrl+V, or the file the
 // app was opened with). Nothing is saved to Continue watching or Trakt for these.
@@ -27,6 +29,14 @@ export function install() {
   if (!isDesktop()) return;
   document.documentElement.classList.add('desktop');
   const T = window.__TAURI__;
+  // Torrent server: the app starts Stremio's own server on this PC (desktop/src/torrent.rs), so
+  // nothing to set up. It takes a few seconds to answer, so look again a few times.
+  T.core.invoke('torrent_server_available').then((ok) => {
+    if (!ok) return;
+    const local = 'http://127.0.0.1:11470/';
+    if (!store.settings().serverUrl) store.saveSettings({ serverUrl: local });
+    [500, 3000, 7000, 15000].forEach((ms) => setTimeout(() => !server.isAvailable() && server.check(), ms));
+  }).catch(() => {});
   T.event.listen('tauri://drag-drop', (e) => {
     const p = e && e.payload && e.payload.paths;
     if (p && p.length) playUrl(p[0]);

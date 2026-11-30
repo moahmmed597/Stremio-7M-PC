@@ -5,6 +5,7 @@ import * as nav from '../lib/nav.js';
 import * as store from '../lib/store.js';
 import { t } from '../lib/i18n.js';
 import { closeMenus } from '../ui.js';
+import { isDesktop } from '../lib/platform.js';
 
 const SESSION_PICKED = 'kai.profilePicked';
 const SESSION_NEW = 'kai.newProfile';
@@ -168,6 +169,8 @@ export function clearNewProfileFlag() {
 
 export function needsPicker() {
   if (session(SESSION_PICKED)) return false;
+  // On the PC with one profile and no PIN: straight in (like Nuvio), no "Who's watching?".
+  if (isDesktop() && store.profiles().length < 2 && !store.activeProfile().pin) return false;
   // If askProfile is enabled (or active profile has a PIN), show the Choose Profile screen
   // upon launch so the user can pick a profile or create a new one (+).
   return (store.settings().askProfile !== false) || !!store.activeProfile().pin;

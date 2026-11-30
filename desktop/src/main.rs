@@ -5,6 +5,7 @@
 mod mkv;
 mod mpv;
 mod service;
+mod torrent;
 
 use serde_json::Value;
 use tauri::{Manager, WebviewWindow, WindowEvent};
@@ -48,6 +49,12 @@ fn startup_file() -> Option<String> {
 }
 
 /// Opens the folder with the user's own mpv settings (mpv.conf, shaders).
+/// Is a torrent server on this PC (Stremio's, started by the app)?
+#[tauri::command]
+fn torrent_server_available() -> bool {
+    torrent::available()
+}
+
 #[tauri::command]
 fn mpv_config_dir() -> String {
     mpv::config_dir().display().to_string()
@@ -55,8 +62,9 @@ fn mpv_config_dir() -> String {
 
 fn main() {
     service::start();
+    torrent::start();
     tauri::Builder::default()
-        .invoke_handler(tauri::generate_handler![mpv_command, mpv_observe, toggle_fullscreen, mpv_config_dir, startup_file])
+        .invoke_handler(tauri::generate_handler![mpv_command, mpv_observe, toggle_fullscreen, mpv_config_dir, startup_file, torrent_server_available])
         .setup(|app| {
             let w = app.get_webview_window("main").expect("main window");
             let hwnd = w.hwnd().map(|h| h.0 as isize).unwrap_or(0);
@@ -65,7 +73,10 @@ fn main() {
             let w2 = w.clone();
             w.on_window_event(move |ev| match ev {
                 WindowEvent::Resized(_) | WindowEvent::ScaleFactorChanged { .. } => fit_zoom(&w2),
-                WindowEvent::Destroyed => mpv::quit(),
+                WindowEvent::Destroyed => {
+                    mpv::quit();
+                    torrent::stop();
+                }
                 _ => {}
             });
             Ok(())
@@ -75,6 +86,7 @@ fn main() {
         .run(|_, ev| {
             if let tauri::RunEvent::Exit = ev {
                 mpv::quit();
+                torrent::stop();
             }
         });
 }
