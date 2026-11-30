@@ -1442,4 +1442,6 @@ export const EN = {
   'Som noturno': 'Night audio',
   'Cores': 'Colours',
   'Alta qualidade': 'High quality',
+  "No PC o vídeo toca no mpv: troca de áudio e legendas embutidas funcionam": "On the PC video plays in mpv: audio switching and embedded subtitles work",
+  "No PC, a versão nova vem como um novo Stremio7M-PC.zip: substitua a pasta do app (seus dados ficam).": "On the PC, a new version comes as a new Stremio7M-PC.zip: replace the app folder (your data stays).",
 };

@@ -23,7 +23,7 @@ import * as backup from '../lib/backup.js';
 import * as theme from '../lib/theme.js';
 import * as tracker from '../api/tracker.js';
 import * as avvideo from '../lib/avvideo.js';
-import { isAndroid } from '../lib/platform.js';
+import { isAndroid, isDesktop } from '../lib/platform.js';
 import * as skip from '../api/skip.js';
 import { openTrackLink } from './trackLink.js';
 import { openDeviceLink } from './deviceLink.js';
@@ -1438,7 +1438,7 @@ export function SettingsView() {
       );
       const audName = (AUDIO_LANGS.find((x) => JSON.stringify(x.value) === JSON.stringify(s.audioLangs)) || AUDIO_LANGS[0]).label;
       body.appendChild(
-        row(t('Áudio preferido'), avvideo.available() && s.playerEngine !== 'html5' ? t('Escolhido sozinho ao abrir o vídeo') : t('Precisa do servidor do PC para ler as faixas'), t(audName), () =>
+        row(t('Áudio preferido'), isDesktop() || (avvideo.available() && s.playerEngine !== 'html5') ? t('Escolhido sozinho ao abrir o vídeo') : t('Precisa do servidor do PC para ler as faixas'), t(audName), () =>
           menu(t('Áudio preferido'), AUDIO_LANGS.map((x) => ({ label: t(x.label), value: x.value, checked: x.label === audName })), {
             onPick: (v) => {
               store.saveSettings({ audioLangs: v });
@@ -1497,8 +1497,10 @@ export function SettingsView() {
         const unCur = UN.find((x) => x.id === (+s.upNextSeconds || 10)) || UN[1];
         choose(t('Contagem regressiva'), t('Quanto tempo o aviso do próximo episódio espera'), UN, 'upNextSeconds', unCur.id, unCur.label);
       }
+      // On the PC the player is always mpv (audio and subtitle tracks switch there too).
+      if (isDesktop()) body.appendChild(row(t('Player de vídeo'), t('No PC o vídeo toca no mpv: troca de áudio e legendas embutidas funcionam'), 'mpv', null));
       // Android TV has no Samsung player: the browser's is the only one there.
-      if (!isAndroid())
+      else if (!isAndroid())
         choose(
           t('Player de vídeo'),
           t('O player da Samsung troca a faixa de áudio; o do navegador é o antigo'),
@@ -1511,7 +1513,7 @@ export function SettingsView() {
           s.playerEngine === 'html5' ? t('Navegador (HTML5)') : avvideo.available() ? t('Samsung (AVPlay)') : t('Samsung (AVPlay) · indisponível nesta TV')
         );
       // Tells the user plainly when the Samsung player could not be loaded (audio can't switch then).
-      if (s.playerEngine !== 'html5' && !avvideo.available() && !isAndroid())
+      if (s.playerEngine !== 'html5' && !avvideo.available() && !isAndroid() && !isDesktop())
         body.appendChild(
           h('div.hint.warn-hint', {
             text: t('O player da Samsung (AVPlay) não carregou nesta TV, então o app usa o do navegador e não consegue trocar o áudio. Feche o app e abra de novo pelo TizenBrew; se continuar, avise.'),
@@ -1743,6 +1745,13 @@ export function SettingsView() {
 
       body.appendChild(h('div.set-section', { text: t('Atualizações') }));
       body.appendChild(row(t('Versão instalada'), device || 'Stremio Kai', shortDate(update.BUILD), null));
+      // The PC app runs the code it was built with: reloading from GitHub (the TV's way) changes
+      // nothing there. A new PC version comes as a new Stremio7M-PC.zip.
+      if (isDesktop()) {
+        body.appendChild(h('div.hint', { style: { padding: '6px 4px 0' }, text: t('No PC, a versão nova vem como um novo Stremio7M-PC.zip: substitua a pasta do app (seus dados ficam).') }));
+        placeFocus();
+        return;
+      }
       const latestRow = row(t('Versão mais nova no GitHub'), update.REPO, t('Verificando...'), () => checkForUpdate());
       body.appendChild(latestRow);
       update

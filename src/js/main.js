@@ -33,7 +33,7 @@ import * as update from './api/update.js';
 import { toast, confirmDialog } from './ui.js';
 import * as profiles from './views/profiles.js';
 import { openLogin } from './views/login.js';
-import { registerTizenKeys } from './lib/platform.js';
+import { registerTizenKeys, isDesktop } from './lib/platform.js';
 import * as desktop from './lib/desktop.js';
 import * as phone from './lib/phone.js';
 import * as theme from './lib/theme.js';
@@ -236,7 +236,8 @@ function start() {
     } else maybeShowWizard();
     devLaunch();
     // Aviso de versão nova (no máximo uma vez por dia).
-    if (update.shouldAutoCheck()) {
+    // (Not on the PC: it runs the code it was built with, a GitHub reload would not update it.)
+    if (!isDesktop() && update.shouldAutoCheck()) {
       setTimeout(() => {
         update
           .check()

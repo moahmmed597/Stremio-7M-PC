@@ -1442,4 +1442,6 @@ export const AR = {
   'Som noturno': 'صوت ليلي',
   'Cores': 'الألوان',
   'Alta qualidade': 'جودة عالية',
+  "No PC o vídeo toca no mpv: troca de áudio e legendas embutidas funcionam": "على الكمبيوتر يشتغل الفيديو في mpv: تبديل الصوت والترجمات المدمجة يشتغلون",
+  "No PC, a versão nova vem como um novo Stremio7M-PC.zip: substitua a pasta do app (seus dados ficam).": "على الكمبيوتر، النسخة الجديدة تجي كملف Stremio7M-PC.zip جديد: استبدل مجلد البرنامج (بياناتك تبقى).",
 };
