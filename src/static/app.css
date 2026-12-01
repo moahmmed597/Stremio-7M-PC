@@ -1090,32 +1090,36 @@ html.desktop .dk-anchor { height: 96px; position: relative; z-index: 40; }
 html.desktop .scroll-y.with-dock { left: 0; right: 0; }
 html.desktop .scroll-y.with-dock::after { content: ""; display: block; height: 150px; }
 
-/* ---- Top bar ---- */
-html.desktop .dk-top { position: fixed; left: 0; top: 0; width: 1920px; height: 96px; padding: 0 36px; display: flex; align-items: center; z-index: 40; background: linear-gradient(to bottom, rgba(0,0,0,0.6), rgba(0,0,0,0)); pointer-events: none; }
+/* ---- Top bar (logo, search, profile) ---- */
+html.desktop .dk-top { position: fixed; left: 0; top: 0; width: 1920px; height: 96px; padding: 0 36px; display: flex; align-items: center; z-index: 40; background: linear-gradient(to bottom, rgba(0,0,0,0.55), rgba(0,0,0,0)); pointer-events: none; transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.2,0.8,0.2,1); }
 html.desktop .dk-top > * { pointer-events: auto; }
-html.desktop .dk-brand { display: flex; align-items: center; gap: 12px; font-size: 24px; font-weight: 600; color: rgba(255,255,255,0.9); white-space: nowrap; }
-html.desktop .dk-brand-logo { width: 46px; height: 46px; border-radius: 12px; }
-html.desktop .dk-brand-name b { font-weight: 800; background: linear-gradient(90deg, var(--ac1), var(--ac2), var(--ac3)); -webkit-background-clip: text; background-clip: text; color: transparent; }
-html.desktop .dk-search { position: absolute; left: 50%; top: 20px; width: 640px; height: 56px; margin-left: -320px; display: flex; align-items: center; gap: 14px; padding: 0 22px; border-radius: 28px; background: rgba(255,255,255,0.07); border: 2px solid rgba(255,255,255,0.10); color: rgba(255,255,255,0.55); font-size: 20px; -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); transition: background 0.18s, border-color 0.18s, box-shadow 0.18s; }
+html.desktop .dk-top.dk-hide, html.desktop .dk-dock.dk-hide { opacity: 0; }
+html.desktop .dk-top.dk-hide { transform: translateY(-24px); }
+html.desktop .dk-top.dk-hide > * { pointer-events: none; }
+html.desktop .dk-brand { display: flex; align-items: center; }
+html.desktop .dk-brand-logo { width: 48px; height: 48px; border-radius: 13px; filter: drop-shadow(0 4px 12px rgba(0,0,0,0.5)); }
+html.desktop .dk-search { position: absolute; left: 50%; top: 20px; width: 640px; height: 56px; margin-left: -320px; display: flex; align-items: center; gap: 14px; padding: 0 22px; border-radius: 28px; background: rgba(255,255,255,0.07); border: 1.5px solid rgba(255,255,255,0.10); color: rgba(255,255,255,0.5); font-size: 20px; -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); transition: background 0.2s, border-color 0.2s, color 0.2s; }
 html.desktop[dir="rtl"] .dk-search { left: auto; right: 50%; margin-left: 0; margin-right: -320px; }
 html.desktop .dk-search-ico { display: flex; }
-html.desktop .dk-search-ico svg { width: 22px; height: 22px; display: block; }
-html.desktop .dk-search.focused, html.desktop .dk-search.active { background: rgba(255,255,255,0.13); color: #fff; border-color: rgba(var(--ac1-rgb),0.9); box-shadow: 0 0 0 4px rgba(var(--ac1-rgb),0.25), 0 10px 30px rgba(0,0,0,0.4); }
+html.desktop .dk-search-ico svg { width: 21px; height: 21px; display: block; }
+html.desktop .dk-search.focused, html.desktop .dk-search.active { background: rgba(255,255,255,0.14); color: #fff; border-color: rgba(255,255,255,0.32); }
 html.desktop .dk-right { margin-left: auto; display: flex; align-items: center; gap: 18px; }
 html.desktop[dir="rtl"] .dk-right { margin-left: 0; margin-right: auto; }
-html.desktop .dk-right .profile-chip { margin: 0; background: rgba(255,255,255,0.07); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); }
-html.desktop .dk-clock { font-size: 22px; font-weight: 600; color: rgba(255,255,255,0.75); text-shadow: 0 2px 8px rgba(0,0,0,0.8); white-space: nowrap; }
+html.desktop .dk-right .profile-chip { margin: 0; padding: 5px 16px 5px 5px; background: rgba(255,255,255,0.07); border: 1.5px solid rgba(255,255,255,0.08); color: rgba(255,255,255,0.85); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); font-size: 19px; }
+html.desktop[dir="rtl"] .dk-right .profile-chip { padding: 5px 5px 5px 16px; }
+html.desktop .dk-right .profile-chip.focused { background: rgba(255,255,255,0.16); border-color: rgba(255,255,255,0.32); color: #fff; }
+html.desktop .dk-clock { font-size: 21px; font-weight: 600; color: rgba(255,255,255,0.7); text-shadow: 0 2px 8px rgba(0,0,0,0.8); white-space: nowrap; }
 
-/* ---- Dock ---- */
-html.desktop .dk-dock { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); display: flex; align-items: center; gap: 6px; padding: 9px 12px; border-radius: 26px; z-index: 40; background: rgba(18,20,28,0.62); border: 1px solid rgba(255,255,255,0.10); box-shadow: 0 18px 50px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.06); -webkit-backdrop-filter: blur(24px) saturate(1.5); backdrop-filter: blur(24px) saturate(1.5); }
-html.desktop .dk-item { position: relative; width: 58px; height: 58px; display: flex; align-items: center; justify-content: center; border-radius: 17px; color: rgba(255,255,255,0.55); transition: background 0.16s, color 0.16s, transform 0.16s; }
+/* ---- Dock: neutral glass; the accent shows only as the dot under the open tab ---- */
+html.desktop .dk-dock { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); display: flex; align-items: center; gap: 4px; padding: 8px 10px; border-radius: 24px; z-index: 40; background: rgba(22,24,32,0.58); border: 1px solid rgba(255,255,255,0.09); box-shadow: 0 18px 50px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.05); -webkit-backdrop-filter: blur(26px) saturate(1.6); backdrop-filter: blur(26px) saturate(1.6); transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.2,0.8,0.2,1); }
+html.desktop .dk-dock.dk-hide { transform: translate(-50%, 36px); }
+html.desktop .dk-item { position: relative; width: 56px; height: 56px; display: flex; align-items: center; justify-content: center; border-radius: 16px; color: rgba(255,255,255,0.5); transition: background 0.18s, color 0.18s, transform 0.18s cubic-bezier(0.2,0.8,0.2,1); }
 html.desktop .dk-ico { display: flex; }
-html.desktop .dk-ico svg { width: 26px; height: 26px; display: block; }
-html.desktop .dk-item.active { color: #fff; background: rgba(255,255,255,0.10); }
-html.desktop .dk-item.active::after { content: ""; position: absolute; bottom: 4px; left: 50%; width: 18px; height: 4px; margin-left: -9px; border-radius: 2px; background: linear-gradient(90deg, var(--ac1), var(--ac2), var(--ac3)); }
-html.desktop .dk-item.focused { color: #fff; background: linear-gradient(135deg, var(--ac1), var(--ac2), var(--ac3)); transform: translateY(-4px) scale(1.12); box-shadow: 0 10px 26px rgba(var(--ac1-rgb),0.5); }
-html.desktop .dk-item.focused::after { background: rgba(255,255,255,0.85); }
-html.desktop .dk-tip { position: absolute; bottom: 74px; left: 50%; transform: translateX(-50%); padding: 7px 14px; border-radius: 10px; background: rgba(10,11,16,0.92); border: 1px solid rgba(255,255,255,0.1); color: #fff; font-size: 17px; font-weight: 600; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 0.15s; }
+html.desktop .dk-ico svg { width: 25px; height: 25px; display: block; }
+html.desktop .dk-item.active { color: #fff; background: rgba(255,255,255,0.08); }
+html.desktop .dk-item.active::after { content: ""; position: absolute; bottom: 5px; left: 50%; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 3px; background: var(--ac1); box-shadow: 0 0 8px var(--ac1); }
+html.desktop .dk-item.focused { color: #fff; background: rgba(255,255,255,0.18); transform: translateY(-3px) scale(1.08); }
+html.desktop .dk-tip { position: absolute; bottom: 72px; left: 50%; transform: translateX(-50%); padding: 6px 13px; border-radius: 10px; background: rgba(18,20,28,0.9); border: 1px solid rgba(255,255,255,0.08); color: #fff; font-size: 16px; font-weight: 600; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 0.15s; -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
 html.desktop .dk-item.focused .dk-tip { opacity: 1; }
 
 /* ---- Full-screen hero ---- */
@@ -1147,25 +1151,31 @@ html.desktop .with-dock .row-title, html.desktop .with-dock .row-track { padding
 html.desktop .with-dock .grid, html.desktop .with-dock .filters, html.desktop .with-dock .cal-days, html.desktop .with-dock .catalog-title { padding-left: 64px; padding-right: 64px; }
 html.desktop .with-dock .search-box { margin-left: 64px; margin-right: 64px; }
 
-/* ---- Settings: a glass category panel and grouped cards ---- */
-html.desktop .view.has-dock .set-rail { left: 64px; top: 116px; width: 410px; padding: 14px; border-radius: 26px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.07); -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); }
+/* ---- Settings: a glass panel of pages with line icons, grouped cards beside it ---- */
+html.desktop .view.has-dock .set-rail { left: 64px; top: 112px; width: 360px; padding: 12px; border-radius: 24px; background: rgba(255,255,255,0.035); border: 1px solid rgba(255,255,255,0.07); -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); }
 html.desktop[dir="rtl"] .view.has-dock .set-rail { left: auto; right: 64px; }
-html.desktop .view.has-dock .rail-item { padding: 13px 18px; margin-bottom: 4px; border-radius: 16px; border-width: 2px; transition: background 0.15s, transform 0.15s; }
-html.desktop .view.has-dock .rail-item .rail-text { font-size: 21px; }
-html.desktop .view.has-dock .rail-item .rail-text small { font-size: 15px; }
-html.desktop .view.has-dock .rail-item.active { background: rgba(255,255,255,0.08); }
-html.desktop .view.has-dock .rail-item.focused { transform: translateX(4px); }
-html.desktop[dir="rtl"] .view.has-dock .rail-item.focused { transform: translateX(-4px); }
-html.desktop .with-dock .settings { padding: 30px 96px 60px 540px; animation: kai-in 0.25s ease-out; }
-html.desktop[dir="rtl"] .with-dock .settings { padding: 30px 540px 60px 96px; }
-html.desktop .with-dock .set-title { font-size: 42px; letter-spacing: -0.5px; margin-bottom: 10px; }
-html.desktop .with-dock .set-section { font-size: 16px; letter-spacing: 1.5px; color: rgba(255,255,255,0.5); margin: 34px 8px 10px; }
-html.desktop .with-dock .set-row { margin-bottom: 2px; padding: 16px 26px; border-radius: 6px; background: rgba(255,255,255,0.05); border: 2px solid transparent; transition: background 0.15s; }
+html.desktop .view.has-dock .rail-item { padding: 10px 14px; margin-bottom: 3px; border-radius: 14px; border: 1.5px solid transparent; color: rgba(255,255,255,0.62); transition: background 0.18s, color 0.18s, transform 0.18s; }
+html.desktop .view.has-dock .rail-item .rail-ico { width: 30px; height: 30px; margin-right: 14px; display: flex; align-items: center; justify-content: center; font-size: 22px; }
+html.desktop[dir="rtl"] .view.has-dock .rail-item .rail-ico { margin-right: 0; margin-left: 14px; }
+html.desktop .view.has-dock .rail-item .rail-ico svg { width: 22px; height: 22px; display: block; }
+html.desktop .view.has-dock .rail-item .rail-text { font-size: 19px; font-weight: 600; }
+html.desktop .view.has-dock .rail-item.active { background: rgba(255,255,255,0.09); color: #fff; }
+html.desktop .view.has-dock .rail-item.active .rail-ico { color: var(--ac1); }
+html.desktop .view.has-dock .rail-item.focused { background: rgba(255,255,255,0.18); border-color: rgba(255,255,255,0.28); color: #fff; transform: none; }
+html.desktop .view.has-dock .rail-item.focused .rail-ico { color: #fff; }
+html.desktop .with-dock .settings { padding: 26px 120px 60px 490px; animation: kai-in 0.25s ease-out; }
+html.desktop[dir="rtl"] .with-dock .settings { padding: 26px 490px 60px 120px; }
+html.desktop .with-dock .set-title { font-size: 40px; font-weight: 800; letter-spacing: -0.5px; margin: 0 0 18px; }
+html.desktop .with-dock .set-section { font-size: 15px; font-weight: 700; letter-spacing: 1.2px; color: rgba(255,255,255,0.45); margin: 30px 10px 10px; }
+html.desktop .with-dock .set-row { margin-bottom: 2px; padding: 15px 24px; min-height: 66px; border-radius: 6px; background: rgba(255,255,255,0.05); border: 1.5px solid transparent; transition: background 0.15s, border-color 0.15s; }
 html.desktop .with-dock .set-section + .set-row, html.desktop .with-dock .set-title + .set-row { border-top-left-radius: 18px; border-top-right-radius: 18px; }
-html.desktop .with-dock .set-row:has(+ .set-section), html.desktop .with-dock .set-row:last-child { border-bottom-left-radius: 18px; border-bottom-right-radius: 18px; margin-bottom: 8px; }
-html.desktop .with-dock .set-row .label { font-size: 21px; }
-html.desktop .with-dock .set-row .label small { font-size: 16px; }
-html.desktop .with-dock .set-row .value { font-size: 20px; color: rgba(255,255,255,0.65); }
+html.desktop .with-dock .set-row:has(+ .set-section), html.desktop .with-dock .set-row:has(+ .hint), html.desktop .with-dock .set-row:last-child { border-bottom-left-radius: 18px; border-bottom-right-radius: 18px; margin-bottom: 8px; }
+html.desktop .with-dock .set-row.focused { background: rgba(255,255,255,0.13); border-color: rgba(255,255,255,0.3); }
+html.desktop .with-dock .set-row .label { font-size: 20px; font-weight: 600; }
+html.desktop .with-dock .set-row .label small { font-size: 15px; color: rgba(255,255,255,0.5); margin-top: 3px; }
+html.desktop .with-dock .set-row .value { font-size: 19px; font-weight: 500; color: rgba(255,255,255,0.6); }
+html.desktop .with-dock .set-row .input { height: 50px; font-size: 19px; border-radius: 12px; }
+html.desktop .with-dock .hint { color: rgba(255,255,255,0.5); font-size: 16px; }
 
 /* ---- Gradient accent (gradient themes; the solid themes keep their own look) ---- */
 html.desktop.grad-theme .btn.focused, html.desktop.grad-theme .chip.focused, html.desktop.grad-theme .rail-item.focused, html.desktop.grad-theme .profile-chip.focused,
@@ -1174,3 +1184,5 @@ html.desktop.grad-theme .set-row.focused, html.desktop.grad-theme .stream.focuse
 html.desktop.grad-theme .card.focused .poster-wrap { border-color: transparent; box-shadow: 0 0 0 4px var(--ac1), 0 0 0 7px rgba(var(--ac2-rgb),0.55), 0 16px 40px rgba(var(--ac2-rgb),0.35); }
 html.desktop.grad-theme .toggle.on, html.desktop.grad-theme .card .progress i, html.desktop.grad-theme .load-bar i, html.desktop.grad-theme .p-bar .pos { background: linear-gradient(90deg, var(--ac1), var(--ac2), var(--ac3)); }
 html.desktop.grad-theme .view.has-dock .rail-item.active { background: linear-gradient(90deg, rgba(var(--ac1-rgb),0.25), rgba(var(--ac2-rgb),0.10)); }
+/* PC app: counts and values next to mixed Arabic/English titles keep their own direction. */
+html.desktop .row-title small, html.desktop .set-row .value, html.desktop .hm-cell { unicode-bidi: isolate; display: inline-block; }

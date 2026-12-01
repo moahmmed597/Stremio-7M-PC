@@ -6343,7 +6343,12 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     "Oceano (degradê)": "Ocean (gradient)",
     "Real (degradê)": "Royal (gradient)",
     "Menta (degradê)": "Mint (gradient)",
-    "Cereja (degradê)": "Cherry (gradient)"
+    "Cereja (degradê)": "Cherry (gradient)",
+    "Conta": "Account",
+    "Idioma": "Language",
+    "Servidor de streaming": "Streaming server",
+    "Serviços conectados": "Connected services",
+    "Addons e metadados": "Add-ons and metadata"
   };
 
   // src/js/lib/i18n-ar.js
@@ -7793,7 +7798,12 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     "Oceano (degradê)": "المحيط (متدرج)",
     "Real (degradê)": "ملكي (متدرج)",
     "Menta (degradê)": "نعناع (متدرج)",
-    "Cereja (degradê)": "كرز (متدرج)"
+    "Cereja (degradê)": "كرز (متدرج)",
+    "Conta": "الحساب",
+    "Idioma": "اللغة",
+    "Servidor de streaming": "خادم البث",
+    "Serviços conectados": "الخدمات المرتبطة",
+    "Addons e metadados": "الإضافات والبيانات"
   };
 
   // src/js/lib/i18n-es.js
@@ -7994,6 +8004,17 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
 
   // src/js/lib/i18n.js
   var lang = "en";
+  var PC = typeof window !== "undefined" && _typeof(window.Stremio7MDesktop) === "object";
+  var PC_AR = [["هالتلفزيون", "هالكمبيوتر"], ["للتلفزيون", "للكمبيوتر"], ["التلفزيون", "الكمبيوتر"], ["تلفزيونك", "جهازك"]];
+  var PC_EN = [[/\b(this|the|The|This) TV\b/g, "$1 PC"], [/\(TV language\)/g, "(system language)"], [/\bon TV\b/g, "on the PC"], [/\byour TV\b/g, "your PC"]];
+  function pcWords(out) {
+    if (lang === "ar") PC_AR.forEach(function (p) {
+      return out = out.split(p[0]).join(p[1]);
+    });else if (lang === "en") PC_EN.forEach(function (p) {
+      return out = out.replace(p[0], p[1]);
+    });
+    return out;
+  }
   var TABLES = {
     en: EN,
     ar: AR,
@@ -8089,6 +8110,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     }
     var table = TABLES[lang] || EN;
     var out = table && table[text] !== void 0 ? table[text] : EN[text] !== void 0 ? EN[text] : text;
+    if (PC) out = pcWords(out);
     if (params) {
       Object.keys(params).forEach(function (k) {
         out = out.split("{" + k + "}").join(String(params[k]));
@@ -10025,6 +10047,23 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     }, 0);
     return anchor;
   }
+  var dkSyncs = [];
+  var dkMouse = {
+    top: false,
+    bottom: false
+  };
+  if (isDesktop()) {
+    document.addEventListener("mousemove", function (e) {
+      var t0 = e.clientY < 110;
+      var b0 = e.clientY > 1080 - 130;
+      if (t0 === dkMouse.top && b0 === dkMouse.bottom) return;
+      dkMouse.top = t0;
+      dkMouse.bottom = b0;
+      dkSyncs.forEach(function (f) {
+        return f();
+      });
+    });
+  }
   function desktopBar(activeId, onTab) {
     var clock = h("div.dk-clock");
     var tick = function tick() {
@@ -10052,12 +10091,10 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       "data-trap": "",
       "data-nav-edge": "top",
       "data-scroll-stop": ""
-    }, [h("div.dk-brand", null, [h("img.dk-brand-logo", {
+    }, [h("div.dk-brand", null, h("img.dk-brand-logo", {
       src: "icon.png",
-      alt: ""
-    }), h("span.dk-brand-name", {
-      html: "Stremio <b>7M</b>"
-    })]), search4, h("div.dk-right", null, [profileButton(onTab), clock])]);
+      alt: "Stremio 7M"
+    })), search4, h("div.dk-right", null, [profileButton(onTab), clock])]);
     var dock = h("div.dk-dock", {
       "data-group": "",
       "data-trap": "",
@@ -10079,14 +10116,33 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     var act = dock.querySelector(".dk-item.active");
     if (act) dock.__last = act;
     var anchor = h("div.dk-anchor", null, [top2, dock]);
+    var sync = function sync() {
+      var sc = anchor.parentNode;
+      if (!sc) return;
+      var cur = current2();
+      var down = sc.scrollTop > 60;
+      top2.classList.toggle("dk-hide", down && !(cur && top2.contains(cur)) && !dkMouse.top);
+      dock.classList.toggle("dk-hide", down && !(cur && dock.contains(cur)) && !dkMouse.bottom);
+    };
+    var later = function later() {
+      return setTimeout(sync, 0);
+    };
+    Array.prototype.forEach.call(anchor.querySelectorAll("[data-focus]"), function (el) {
+      el.__focus = later;
+      el.__blur = later;
+    });
+    dkSyncs.push(sync);
     anchor.__destroy = function () {
-      return clearInterval(timer2);
+      clearInterval(timer2);
+      var i = dkSyncs.indexOf(sync);
+      if (i >= 0) dkSyncs.splice(i, 1);
     };
     setTimeout(function () {
       var sc = anchor.parentNode;
       if (sc && sc.classList) {
         sc.classList.add("with-dock");
         sc.setAttribute("data-anchor-top", "86");
+        sc.addEventListener("scroll", sync);
       }
       var v = anchor.closest ? anchor.closest(".view") : null;
       if (v) v.classList.add("has-dock");
@@ -31455,7 +31511,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
   var REPO = "moahmmed597/7M-Samsung";
   var REPO_URL = "https://github.com/" + REPO;
   var VERSION = "1.2.0";
-  var BUILD = "2026-12-01T03:12:36.422Z";
+  var BUILD = "2026-12-01T03:21:55.796Z";
   var RAW = "https://raw.githubusercontent.com/" + REPO + "/main/";
   var PURGE = "https://purge.jsdelivr.net/gh/" + REPO + "/";
   var FILES = ["package.json", "dist/index.html", "dist/loader.js", "dist/app.js", "dist/app.css", "dist/remote-service.js", "dist/build.json"];
@@ -32245,6 +32301,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     };
   }
   function SettingsView() {
+    var DESK = isDesktop();
     var el = h("div.view");
     var scroller = h("div.scroll-y", {
       "data-scroll-y": ""
@@ -32262,12 +32319,12 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     deviceInfo().then(function (d) {
       device = [d.modelName, d.firmwareVersion, d.sdkVersion ? "webOS " + d.sdkVersion : ""].filter(Boolean).join(" · ");
     }).catch(function () {});
-    function row3(label, sub, value, onSelect, extra) {
+    function row3(label, sub2, value, onSelect, extra) {
       return h("div.set-row", {
         focusable: true,
         onSelect: onSelect
-      }, [h("div.label", null, [label, sub ? h("small", {
-        text: sub
+      }, [h("div.label", null, [label, sub2 ? h("small", {
+        text: sub2
       }) : null]), extra || h("div.value", {
         text: value || ""
       })]);
@@ -32326,7 +32383,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     }
     var page3 = "c-account";
     var focusContent = false;
-    function keyInput(title, sub, key4, placeholder) {
+    function keyInput(title, sub2, key4, placeholder) {
       var s = settings();
       var input = h("input.input", {
         type: "text",
@@ -32346,7 +32403,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
           return select(input);
         }
       }, [h("div.label", null, [title, h("small", {
-        text: sub
+        text: sub2
       })]), input]);
     }
     var PARENT = {
@@ -32563,6 +32620,14 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     }
     function openPage(name, focus2) {
       page3 = name;
+      if (DESK && name.indexOf("c-") === 0) {
+        var g = DGROUPS.find(function (x) {
+          return x.id === sub;
+        });
+        if (!g || g.src !== name) sub = (DGROUPS.find(function (x) {
+          return x.src === name;
+        }) || DGROUPS[0]).id;
+      }
       focusContent = focus2 !== false;
       render();
       scroller.scrollTop = 0;
@@ -32664,8 +32729,8 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       var state = on2 ? acc && acc.user ? t("Conectado: {user}", {
         user: acc.user
       }) : t("Conectado") : needsReconnect(p) ? t("Reconectar") : t("Desconectado");
-      var sub = p === "trakt" ? t("Sincroniza assistidos, progresso e Continuar assistindo com o Trakt") : t("Sincroniza assistidos e progresso com o Simkl");
-      var card2 = row3(name, sub, state, function () {
+      var sub2 = p === "trakt" ? t("Sincroniza assistidos, progresso e Continuar assistindo com o Trakt") : t("Sincroniza assistidos e progresso com o Simkl");
+      var card2 = row3(name, sub2, state, function () {
         if (on2) {
           menu(name, [{
             label: t("Sincronizar agora"),
@@ -32735,11 +32800,11 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         id: "simkl",
         label: "Simkl"
       }];
-      var srcRow = function srcRow(title, sub, key4) {
+      var srcRow = function srcRow(title, sub2, key4) {
         var cur = SRC.find(function (x) {
           return x.id === s[key4];
         }) || SRC[0];
-        body.appendChild(row3(title, sub, cur.label, function () {
+        body.appendChild(row3(title, sub2, cur.label, function () {
           return menu(title, SRC.map(function (x) {
             return {
               label: x.label,
@@ -32772,8 +32837,8 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     }
     function renderSkip(s) {
       pageHeader(t("Pular trechos"));
-      var flip = function flip(title, sub, on2, apply5) {
-        return body.appendChild(row3(title, sub, "", function () {
+      var flip = function flip(title, sub2, on2, apply5) {
+        return body.appendChild(row3(title, sub2, "", function () {
           apply5(!on2);
           render();
         }, toggle(on2)));
@@ -33091,7 +33156,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       user: "",
       pass: ""
     };
-    function draftInput(title, sub, field, placeholder, type) {
+    function draftInput(title, sub2, field, placeholder, type) {
       var input = h("input.input", {
         type: type || "text",
         value: msDraft[field],
@@ -33106,8 +33171,8 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         onSelect: function onSelect() {
           return select(input);
         }
-      }, [h("div.label", null, [title, sub ? h("small", {
-        text: sub
+      }, [h("div.label", null, [title, sub2 ? h("small", {
+        text: sub2
       }) : null]), input]);
     }
     function renderServers(s) {
@@ -33226,22 +33291,134 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       label: "Sobre",
       sub: "Atualizações, teste de internet, log"
     }];
+    var SVG = function SVG(d) {
+      return '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + d + "</svg>";
+    };
+    var DGROUPS = [{
+      id: "d-account",
+      src: "c-account",
+      sections: ["Conta Stremio", "Controle pelo celular"],
+      label: "Conta",
+      icon: SVG('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>')
+    }, {
+      id: "d-profiles",
+      src: "c-account",
+      sections: ["Perfil"],
+      label: "Perfis",
+      icon: SVG('<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0"/><path d="M16 3.5a4 4 0 0 1 0 8"/><path d="M22 21a7 7 0 0 0-4-6.3"/>')
+    }, {
+      id: "d-kids",
+      src: "c-account",
+      sections: ["Modo infantil"],
+      label: "Modo infantil",
+      icon: SVG('<circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 9h.01M15 9h.01"/>')
+    }, {
+      id: "d-language",
+      src: "c-account",
+      sections: ["LANG"],
+      label: "Idioma",
+      icon: SVG('<circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15 15 0 0 1 0 20a15 15 0 0 1 0-20"/>')
+    }, {
+      id: "d-look",
+      src: "c-appearance",
+      sections: ["Cores e formas", "Tamanho e brilho"],
+      label: "Aparência",
+      icon: SVG('<circle cx="13.5" cy="6.5" r="1.5"/><circle cx="17.5" cy="10.5" r="1.5"/><circle cx="8.5" cy="7.5" r="1.5"/><circle cx="6.5" cy="12.5" r="1.5"/><path d="M12 2a10 10 0 0 0 0 20c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1.1.9-2 2-2h2.4A5.6 5.6 0 0 0 22 10c0-4.4-4.5-8-10-8z"/>')
+    }, {
+      id: "d-home",
+      src: "c-appearance",
+      sections: ["Tela inicial", ""],
+      label: "Tela inicial",
+      icon: SVG('<path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/>')
+    }, {
+      id: "d-player",
+      src: "c-playback",
+      sections: ["Player"],
+      label: "Reprodução",
+      icon: SVG('<circle cx="12" cy="12" r="10"/><path d="M10 8l6 4-6 4z"/>')
+    }, {
+      id: "d-subs",
+      src: "c-subs",
+      sections: ["Legendas e áudio", "Aparência da legenda"],
+      label: "Legendas e áudio",
+      icon: SVG('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 15h4M14 15h3M7 11h2M12 11h5"/>')
+    }, {
+      id: "d-server",
+      src: "c-playback",
+      sections: ["Servidor de streaming (PC)"],
+      label: "Servidor de streaming",
+      icon: SVG('<rect x="3" y="3" width="18" height="8" rx="2"/><rect x="3" y="13" width="18" height="8" rx="2"/><path d="M7 7h.01M7 17h.01"/>')
+    }, {
+      id: "d-services",
+      src: "c-integrations",
+      sections: ["Integrações", "Chaves pelo celular"],
+      label: "Serviços conectados",
+      icon: SVG('<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>')
+    }, {
+      id: "d-addons",
+      src: "c-integrations",
+      sections: ["Addons", "Metadados extras (opcional)"],
+      label: "Addons e metadados",
+      icon: SVG('<path d="M12 2l9 5v10l-9 5-9-5V7z"/><path d="M3 7l9 5 9-5M12 12v10"/>')
+    }, {
+      id: "d-perf",
+      src: "c-appearance",
+      sections: ["Desempenho"],
+      label: "Desempenho",
+      icon: SVG('<path d="M12 14l4-4"/><path d="M3.3 19a10 10 0 1 1 17.4 0"/>')
+    }, {
+      id: "d-about",
+      src: "c-about",
+      sections: ["", "Sobre e depuração", "Atualizações"],
+      label: "Sobre",
+      icon: SVG('<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>')
+    }];
+    var sub = DESK ? "d-account" : "";
+    function trimToSub() {
+      if (!DESK || page3.indexOf("c-") !== 0) return;
+      var g = DGROUPS.find(function (x) {
+        return x.id === sub && x.src === page3;
+      });
+      if (!g) return;
+      var want = g.sections.map(function (k) {
+        return k === "" ? "" : k === "LANG" ? "Language / اللغة" : t(k);
+      });
+      var cur = "";
+      Array.prototype.slice.call(body.children).forEach(function (n) {
+        if (n.classList.contains("set-title")) {
+          n.textContent = t(g.label);
+          return;
+        }
+        if (n.classList.contains("set-section")) cur = n.textContent;
+        if (want.indexOf(cur) < 0) body.removeChild(n);else if (n.classList.contains("set-section") && (cur === t(g.label) || want.length === 1)) body.removeChild(n);
+      });
+    }
     var railTimer = null;
-    var railItems = GROUPS2.map(function (g) {
+    var railItems = (DESK ? DGROUPS : GROUPS2).map(function (g) {
       var el2 = h("div.rail-item", {
         focusable: true,
         onSelect: function onSelect() {
           clearTimeout(railTimer);
-          openPage(g.id, true);
+          if (DESK) sub = g.id;
+          openPage(DESK ? g.src : g.id, true);
         },
         // Resting on a category shows it; passing over quickly does nothing (keeps the TV fast).
         onFocus: function onFocus() {
           clearTimeout(railTimer);
           railTimer = setTimeout(function () {
-            if (current2() === el2 && g.id !== (PARENT[page3] || page3)) openPage(g.id, false);
+            if (current2() !== el2) return;
+            if (DESK) {
+              if (g.id === sub && g.src === (PARENT[page3] || page3)) return;
+              sub = g.id;
+              openPage(g.src, false);
+            } else if (g.id !== (PARENT[page3] || page3)) openPage(g.id, false);
           }, 350);
         }
-      }, [h("span.rail-ico", {
+      }, DESK ? [h("span.rail-ico", {
+        html: g.icon
+      }), h("span.rail-text", {
+        text: t(g.label)
+      })] : [h("span.rail-ico", {
         text: g.icon
       }), h("span.rail-text", null, [t(g.label), h("small", {
         text: t(g.sub)
@@ -33253,7 +33430,9 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     function renderRail() {
       var current3 = PARENT[page3] || page3;
       railItems.forEach(function (el2) {
-        var on2 = el2.__group === current3;
+        var on2 = DESK ? el2.__group === sub && current3 === (DGROUPS.find(function (x) {
+          return x.id === sub;
+        }) || {}).src : el2.__group === current3;
         el2.classList.toggle("active", on2);
         if (on2) rail.__last = el2;
       });
@@ -33268,6 +33447,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       clear(body);
       renderRail();
       var placeFocus = function placeFocus() {
+        trimToSub();
         var rows2 = body.querySelectorAll(".set-row");
         if (keepIndex >= 0 && rows2[keepIndex]) focus(rows2[keepIndex]);else if (wantFocus && rows2[0]) focus(rows2[PARENT[page3] ? 1 : 0] || rows2[0]);
       };
@@ -33280,8 +33460,8 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         return g.id === page3;
       });
       pageHeader(t(GROUP.label));
-      var choose = function choose(title, sub, list4, key4, value, label) {
-        return body.appendChild(row3(title, sub, t(String(label)), function () {
+      var choose = function choose(title, sub2, list4, key4, value, label) {
+        return body.appendChild(row3(title, sub2, t(String(label)), function () {
           return menu(title, list4.map(function (x) {
             return {
               label: t(String(x.label)),
@@ -33851,13 +34031,13 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
             backgroundColor: curTheme.main
           }
         })));
-        var lookChoose = function lookChoose(title, sub, list4, key4, dflt) {
+        var lookChoose = function lookChoose(title, sub2, list4, key4, dflt) {
           var cur = list4.find(function (x) {
             return x.id === s[key4];
           }) || list4.find(function (x) {
             return x.id === dflt;
           });
-          choose(title, sub, list4, key4, cur.id, cur.label);
+          choose(title, sub2, list4, key4, cur.id, cur.label);
         };
         var bg = s.bgStyle || (s.oled ? "oled" : "default");
         body.appendChild(row3(t("Fundo"), t("Escuro, preto puro ou com brilho da cor"), t((BACKGROUNDS.find(function (x) {
@@ -34310,7 +34490,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         body.appendChild(h("div.set-section", {
           text: t("Metadados extras (opcional)")
         }));
-        var keyRow = function keyRow(title, sub, key4, placeholder) {
+        var keyRow = function keyRow(title, sub2, key4, placeholder) {
           var input = h("input.input", {
             type: "text",
             value: s[key4] || "",
@@ -34329,7 +34509,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
               return select(input);
             }
           }, [h("div.label", null, [title, h("small", {
-            text: sub
+            text: sub2
           })]), input]));
         };
         keyRow(t("Chave TMDB"), t("Descrições em árabe, perfis de atores, calendário de filmes, logos e elenco com fotos (grátis em themoviedb.org)"), "tmdbKey", "API key (v3)");

@@ -1454,4 +1454,9 @@ export const EN = {
   "Real (degradê)": "Royal (gradient)",
   "Menta (degradê)": "Mint (gradient)",
   "Cereja (degradê)": "Cherry (gradient)",
+  "Conta": "Account",
+  "Idioma": "Language",
+  "Servidor de streaming": "Streaming server",
+  "Serviços conectados": "Connected services",
+  "Addons e metadados": "Add-ons and metadata",
 };

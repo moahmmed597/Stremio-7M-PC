@@ -9,6 +9,16 @@ import { TR } from './i18n-tr.js';
 import { DE } from './i18n-de.js';
 
 let lang = 'en';
+
+// The Windows app shares the TV's texts: there, "this TV" reads "this PC" (Arabic and English).
+const PC = typeof window !== 'undefined' && typeof window.Stremio7MDesktop === 'object';
+const PC_AR = [['هالتلفزيون', 'هالكمبيوتر'], ['للتلفزيون', 'للكمبيوتر'], ['التلفزيون', 'الكمبيوتر'], ['تلفزيونك', 'جهازك']];
+const PC_EN = [[/\b(this|the|The|This) TV\b/g, '$1 PC'], [/\(TV language\)/g, '(system language)'], [/\bon TV\b/g, 'on the PC'], [/\byour TV\b/g, 'your PC']];
+function pcWords(out) {
+  if (lang === 'ar') PC_AR.forEach((p) => (out = out.split(p[0]).join(p[1])));
+  else if (lang === 'en') PC_EN.forEach((p) => (out = out.replace(p[0], p[1])));
+  return out;
+}
 const TABLES = { en: EN, ar: AR, es: ES, fr: FR, tr: TR, de: DE };
 
 export function detect() {
@@ -85,6 +95,7 @@ export function t(text, params) {
   }
   const table = TABLES[lang] || EN;
   let out = (table && table[text] !== undefined) ? table[text] : (EN[text] !== undefined ? EN[text] : text);
+  if (PC) out = pcWords(out);
   if (params) {
     Object.keys(params).forEach((k) => {
       out = out.split('{' + k + '}').join(String(params[k]));

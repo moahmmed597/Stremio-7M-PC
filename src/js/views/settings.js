@@ -108,6 +108,7 @@ function avatarPicker(current, onPick) {
 }
 
 export function SettingsView() {
+  const DESK = isDesktop();
   const el = h('div.view');
   const scroller = h('div.scroll-y', { 'data-scroll-y': '' });
   const bar = topbar('settings', router.goTab);
@@ -358,6 +359,10 @@ export function SettingsView() {
 
   function openPage(name, focus) {
     page = name;
+    if (DESK && name.indexOf('c-') === 0) {
+      const g = DGROUPS.find((x) => x.id === sub);
+      if (!g || g.src !== name) sub = (DGROUPS.find((x) => x.src === name) || DGROUPS[0]).id;
+    }
     focusContent = focus !== false;
     render();
     scroller.scrollTop = 0;
@@ -810,27 +815,75 @@ export function SettingsView() {
     { id: 'c-about', icon: 'ⓘ', label: 'Sobre', sub: 'Atualizações, teste de internet, log' },
   ];
 
+  // PC app: the six TV categories split into smaller pages, one topic each (like the Apple TV /
+  // Harbor settings). Each takes some sections of a TV category (`src`); '' = the rows before its
+  // first section, 'LANG' = the language section. Everything else (rows, actions) is the TV's own.
+  const SVG = (d) => '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>';
+  const DGROUPS = [
+    { id: 'd-account', src: 'c-account', sections: ['Conta Stremio', 'Controle pelo celular'], label: 'Conta', icon: SVG('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>') },
+    { id: 'd-profiles', src: 'c-account', sections: ['Perfil'], label: 'Perfis', icon: SVG('<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0"/><path d="M16 3.5a4 4 0 0 1 0 8"/><path d="M22 21a7 7 0 0 0-4-6.3"/>') },
+    { id: 'd-kids', src: 'c-account', sections: ['Modo infantil'], label: 'Modo infantil', icon: SVG('<circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 9h.01M15 9h.01"/>') },
+    { id: 'd-language', src: 'c-account', sections: ['LANG'], label: 'Idioma', icon: SVG('<circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15 15 0 0 1 0 20a15 15 0 0 1 0-20"/>') },
+    { id: 'd-look', src: 'c-appearance', sections: ['Cores e formas', 'Tamanho e brilho'], label: 'Aparência', icon: SVG('<circle cx="13.5" cy="6.5" r="1.5"/><circle cx="17.5" cy="10.5" r="1.5"/><circle cx="8.5" cy="7.5" r="1.5"/><circle cx="6.5" cy="12.5" r="1.5"/><path d="M12 2a10 10 0 0 0 0 20c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1.1.9-2 2-2h2.4A5.6 5.6 0 0 0 22 10c0-4.4-4.5-8-10-8z"/>') },
+    { id: 'd-home', src: 'c-appearance', sections: ['Tela inicial', ''], label: 'Tela inicial', icon: SVG('<path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/>') },
+    { id: 'd-player', src: 'c-playback', sections: ['Player'], label: 'Reprodução', icon: SVG('<circle cx="12" cy="12" r="10"/><path d="M10 8l6 4-6 4z"/>') },
+    { id: 'd-subs', src: 'c-subs', sections: ['Legendas e áudio', 'Aparência da legenda'], label: 'Legendas e áudio', icon: SVG('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 15h4M14 15h3M7 11h2M12 11h5"/>') },
+    { id: 'd-server', src: 'c-playback', sections: ['Servidor de streaming (PC)'], label: 'Servidor de streaming', icon: SVG('<rect x="3" y="3" width="18" height="8" rx="2"/><rect x="3" y="13" width="18" height="8" rx="2"/><path d="M7 7h.01M7 17h.01"/>') },
+    { id: 'd-services', src: 'c-integrations', sections: ['Integrações', 'Chaves pelo celular'], label: 'Serviços conectados', icon: SVG('<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>') },
+    { id: 'd-addons', src: 'c-integrations', sections: ['Addons', 'Metadados extras (opcional)'], label: 'Addons e metadados', icon: SVG('<path d="M12 2l9 5v10l-9 5-9-5V7z"/><path d="M3 7l9 5 9-5M12 12v10"/>') },
+    { id: 'd-perf', src: 'c-appearance', sections: ['Desempenho'], label: 'Desempenho', icon: SVG('<path d="M12 14l4-4"/><path d="M3.3 19a10 10 0 1 1 17.4 0"/>') },
+    { id: 'd-about', src: 'c-about', sections: ['', 'Sobre e depuração', 'Atualizações'], label: 'Sobre', icon: SVG('<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>') },
+  ];
+  let sub = DESK ? 'd-account' : '';
+
+  // PC app: keep only the chosen page's sections of the TV category just drawn.
+  function trimToSub() {
+    if (!DESK || page.indexOf('c-') !== 0) return;
+    const g = DGROUPS.find((x) => x.id === sub && x.src === page);
+    if (!g) return;
+    const want = g.sections.map((k) => (k === '' ? '' : k === 'LANG' ? 'Language / اللغة' : t(k)));
+    let cur = '';
+    Array.prototype.slice.call(body.children).forEach((n) => {
+      if (n.classList.contains('set-title')) {
+        n.textContent = t(g.label);
+        return;
+      }
+      if (n.classList.contains('set-section')) cur = n.textContent;
+      if (want.indexOf(cur) < 0) body.removeChild(n);
+      // A section named like the page (or the only one) needs no header of its own.
+      else if (n.classList.contains('set-section') && (cur === t(g.label) || want.length === 1)) body.removeChild(n);
+    });
+  }
+
   // The rail is built once; a render only moves the "active" mark. Rebuilding it removed the
   // item that had the focus, so the remote seemed stuck.
   let railTimer = null;
-  const railItems = GROUPS.map((g) => {
+  const railItems = (DESK ? DGROUPS : GROUPS).map((g) => {
     const el = h(
       'div.rail-item',
       {
         focusable: true,
         onSelect: () => {
           clearTimeout(railTimer);
-          openPage(g.id, true);
+          if (DESK) sub = g.id;
+          openPage(DESK ? g.src : g.id, true);
         },
         // Resting on a category shows it; passing over quickly does nothing (keeps the TV fast).
         onFocus: () => {
           clearTimeout(railTimer);
           railTimer = setTimeout(() => {
-            if (nav.current() === el && g.id !== (PARENT[page] || page)) openPage(g.id, false);
+            if (nav.current() !== el) return;
+            if (DESK) {
+              if (g.id === sub && g.src === (PARENT[page] || page)) return;
+              sub = g.id;
+              openPage(g.src, false);
+            } else if (g.id !== (PARENT[page] || page)) openPage(g.id, false);
           }, 350);
         },
       },
-      [h('span.rail-ico', { text: g.icon }), h('span.rail-text', null, [t(g.label), h('small', { text: t(g.sub) })])]
+      DESK
+        ? [h('span.rail-ico', { html: g.icon }), h('span.rail-text', { text: t(g.label) })]
+        : [h('span.rail-ico', { text: g.icon }), h('span.rail-text', null, [t(g.label), h('small', { text: t(g.sub) })])]
     );
     el.__group = g.id;
     rail.appendChild(el);
@@ -840,7 +893,7 @@ export function SettingsView() {
   function renderRail() {
     const current = PARENT[page] || page;
     railItems.forEach((el) => {
-      const on = el.__group === current;
+      const on = DESK ? el.__group === sub && current === (DGROUPS.find((x) => x.id === sub) || {}).src : el.__group === current;
       el.classList.toggle('active', on);
       if (on) rail.__last = el; // coming back to the rail lands on the open category
     });
@@ -856,6 +909,7 @@ export function SettingsView() {
     clear(body);
     renderRail();
     const placeFocus = () => {
+      trimToSub();
       const rows = body.querySelectorAll('.set-row');
       if (keepIndex >= 0 && rows[keepIndex]) nav.focus(rows[keepIndex]);
       else if (wantFocus && rows[0]) nav.focus(rows[PARENT[page] ? 1 : 0] || rows[0]);

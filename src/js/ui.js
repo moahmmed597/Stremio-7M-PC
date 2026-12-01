@@ -242,6 +242,19 @@ export function topbar(activeId, onTab) {
 // PC app (like Harbor / Apple TV): a top bar (logo, search in the middle, profile and clock) and a
 // small floating dock at the bottom centre with one icon per tab. Both stay fixed over the page.
 // The arrows reach them only at the page's edges ([data-nav-edge] in nav.js); Back jumps to the dock.
+const dkSyncs = [];
+const dkMouse = { top: false, bottom: false };
+if (isDesktop()) {
+  document.addEventListener('mousemove', (e) => {
+    const t0 = e.clientY < 110;
+    const b0 = e.clientY > 1080 - 130;
+    if (t0 === dkMouse.top && b0 === dkMouse.bottom) return;
+    dkMouse.top = t0;
+    dkMouse.bottom = b0;
+    dkSyncs.forEach((f) => f());
+  });
+}
+
 function desktopBar(activeId, onTab) {
   const clock = h('div.dk-clock');
   const tick = () => (clock.textContent = timeHM(new Date()));
@@ -254,7 +267,7 @@ function desktopBar(activeId, onTab) {
     h('span.dk-search-text', { text: t('Buscar filmes e séries...') }),
   ]);
   const top = h('div.dk-top', { 'data-group': '', 'data-trap': '', 'data-nav-edge': 'top', 'data-scroll-stop': '' }, [
-    h('div.dk-brand', null, [h('img.dk-brand-logo', { src: 'icon.png', alt: '' }), h('span.dk-brand-name', { html: 'Stremio <b>7M</b>' })]),
+    h('div.dk-brand', null, h('img.dk-brand-logo', { src: 'icon.png', alt: 'Stremio 7M' })),
     search,
     h('div.dk-right', null, [profileButton(onTab), clock]),
   ]);
@@ -271,12 +284,33 @@ function desktopBar(activeId, onTab) {
   const act = dock.querySelector('.dk-item.active');
   if (act) dock.__last = act;
   const anchor = h('div.dk-anchor', null, [top, dock]);
-  anchor.__destroy = () => clearInterval(timer);
+  // Like Harbor: once the page is scrolled down, both bars slide away; they come back at the top
+  // of the page, when the focus goes into them (arrows at the edge, Back) or the mouse nears them.
+  const sync = () => {
+    const sc = anchor.parentNode;
+    if (!sc) return;
+    const cur = nav.current();
+    const down = sc.scrollTop > 60;
+    top.classList.toggle('dk-hide', down && !(cur && top.contains(cur)) && !dkMouse.top);
+    dock.classList.toggle('dk-hide', down && !(cur && dock.contains(cur)) && !dkMouse.bottom);
+  };
+  const later = () => setTimeout(sync, 0);
+  Array.prototype.forEach.call(anchor.querySelectorAll('[data-focus]'), (el) => {
+    el.__focus = later;
+    el.__blur = later;
+  });
+  dkSyncs.push(sync);
+  anchor.__destroy = () => {
+    clearInterval(timer);
+    const i = dkSyncs.indexOf(sync);
+    if (i >= 0) dkSyncs.splice(i, 1);
+  };
   setTimeout(() => {
     const sc = anchor.parentNode;
     if (sc && sc.classList) {
       sc.classList.add('with-dock');
       sc.setAttribute('data-anchor-top', '86');
+      sc.addEventListener('scroll', sync);
     }
     const v = anchor.closest ? anchor.closest('.view') : null;
     if (v) v.classList.add('has-dock');

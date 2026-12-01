@@ -1454,4 +1454,9 @@ export const AR = {
   "Real (degradê)": "ملكي (متدرج)",
   "Menta (degradê)": "نعناع (متدرج)",
   "Cereja (degradê)": "كرز (متدرج)",
+  "Conta": "الحساب",
+  "Idioma": "اللغة",
+  "Servidor de streaming": "خادم البث",
+  "Serviços conectados": "الخدمات المرتبطة",
+  "Addons e metadados": "الإضافات والبيانات",
 };
