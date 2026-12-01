@@ -1090,39 +1090,50 @@ html.desktop .dk-anchor { height: 96px; position: relative; z-index: 40; }
 html.desktop .scroll-y.with-dock { left: 0; right: 0; }
 html.desktop .scroll-y.with-dock::after { content: ""; display: block; height: 150px; }
 
-/* ---- Top bar (logo, search, profile) ---- */
-html.desktop .dk-top { position: fixed; left: 0; top: 0; width: 1920px; height: 96px; padding: 0 36px; display: flex; align-items: center; z-index: 40; background: linear-gradient(to bottom, rgba(0,0,0,0.55), rgba(0,0,0,0)); pointer-events: none; transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.2,0.8,0.2,1); }
-html.desktop .dk-top > * { pointer-events: auto; }
-html.desktop .dk-top.dk-hide, html.desktop .dk-dock.dk-hide { opacity: 0; }
-html.desktop .dk-top.dk-hide { transform: translateY(-24px); }
-html.desktop .dk-top.dk-hide > * { pointer-events: none; }
-html.desktop .dk-brand { display: flex; align-items: center; }
-html.desktop .dk-brand-logo { width: 48px; height: 48px; border-radius: 13px; filter: drop-shadow(0 4px 12px rgba(0,0,0,0.5)); }
-html.desktop .dk-search { position: absolute; left: 50%; top: 20px; width: 640px; height: 56px; margin-left: -320px; display: flex; align-items: center; gap: 14px; padding: 0 22px; border-radius: 28px; background: rgba(255,255,255,0.07); border: 1.5px solid rgba(255,255,255,0.10); color: rgba(255,255,255,0.5); font-size: 20px; -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); transition: background 0.2s, border-color 0.2s, color 0.2s; }
-html.desktop[dir="rtl"] .dk-search { left: auto; right: 50%; margin-left: 0; margin-right: -320px; }
-html.desktop .dk-search-ico { display: flex; }
-html.desktop .dk-search-ico svg { width: 21px; height: 21px; display: block; }
-html.desktop .dk-search.focused, html.desktop .dk-search.active { background: rgba(255,255,255,0.14); color: #fff; border-color: rgba(255,255,255,0.32); }
-html.desktop .dk-right { margin-left: auto; display: flex; align-items: center; gap: 18px; }
-html.desktop[dir="rtl"] .dk-right { margin-left: 0; margin-right: auto; }
-html.desktop .dk-right .profile-chip { margin: 0; padding: 5px 16px 5px 5px; background: rgba(255,255,255,0.07); border: 1.5px solid rgba(255,255,255,0.08); color: rgba(255,255,255,0.85); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); font-size: 19px; }
-html.desktop[dir="rtl"] .dk-right .profile-chip { padding: 5px 5px 5px 16px; }
-html.desktop .dk-right .profile-chip.focused { background: rgba(255,255,255,0.16); border-color: rgba(255,255,255,0.32); color: #fff; }
-html.desktop .dk-clock { font-size: 21px; font-weight: 600; color: rgba(255,255,255,0.7); text-shadow: 0 2px 8px rgba(0,0,0,0.8); white-space: nowrap; }
+/* ---- Harbor MinUI chrome (tokens and timings from Harbor's src/index.css and minui-dock) ---- */
+html.desktop { --hb-surface: oklch(0.22 0.004 260); --hb-elevated: oklch(0.27 0.004 260); --hb-edge: oklch(0.36 0.004 260 / 0.55); --hb-edge-soft: oklch(0.36 0.004 260 / 0.25); --hb-ink: #f4f4f6; --hb-ink-muted: oklch(0.72 0.006 260); --hb-ease-out: cubic-bezier(0.16, 1, 0.3, 1); --hb-spring: cubic-bezier(0.34, 1.56, 0.64, 1); }
 
-/* ---- Dock: neutral glass; the accent shows only as the dot under the open tab ---- */
-html.desktop .dk-dock { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); display: flex; align-items: center; gap: 4px; padding: 8px 10px; border-radius: 24px; z-index: 40; background: rgba(22,24,32,0.58); border: 1px solid rgba(255,255,255,0.09); box-shadow: 0 18px 50px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.05); -webkit-backdrop-filter: blur(26px) saturate(1.6); backdrop-filter: blur(26px) saturate(1.6); transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.2,0.8,0.2,1); }
-html.desktop .dk-dock { transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.2,0.8,0.2,1), background 0.45s ease, box-shadow 0.45s ease, border-color 0.45s ease; }
-html.desktop .dk-dock.dk-dim { opacity: 0.32; transform: translate(-50%, 16px) scale(0.94); background: rgba(22,24,32,0.18); border-color: rgba(255,255,255,0.03); box-shadow: none; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
-html.desktop .dk-dock.dk-dim .dk-item.active { background: transparent; }
-html.desktop .dk-item { position: relative; width: 56px; height: 56px; display: flex; align-items: center; justify-content: center; border-radius: 16px; color: rgba(255,255,255,0.5); transition: background 0.18s, color 0.18s, transform 0.18s cubic-bezier(0.2,0.8,0.2,1); }
-html.desktop .dk-ico { display: flex; }
+/* Top bar: transparent, a soft shade behind it; fades with a 6 px slide like Harbor's chrome. */
+html.desktop .dk-top { position: fixed; left: 0; top: 0; width: 100vw; height: 88px; padding: 0 30px; display: flex; align-items: center; gap: 12px; z-index: 40; pointer-events: none; opacity: 1; translate: 0 0; visibility: visible; transition: opacity 180ms ease-out, translate 220ms var(--hb-ease-out), visibility 0s linear; }
+html.desktop .dk-top::before { content: ""; position: absolute; inset: 0 0 -40px 0; z-index: -1; background: linear-gradient(to bottom, rgba(0,0,0,0.55), rgba(0,0,0,0.22) 55%, rgba(0,0,0,0)); pointer-events: none; }
+html.desktop .dk-top > * { pointer-events: auto; }
+html.desktop .dk-top.dk-off { opacity: 0; translate: 0 -6px; visibility: hidden; transition-delay: 0s, 0s, 220ms; }
+html.desktop .dk-brand { display: flex; align-items: center; padding: 4px; border-radius: 999px; border: 2px solid transparent; transition: background 160ms ease, transform 160ms var(--hb-spring); }
+html.desktop .dk-brand.focused, html.desktop .dk-brand:hover { background: rgba(255,255,255,0.10); }
+html.desktop .dk-brand-logo { width: 40px; height: 40px; border-radius: 11px; }
+html.desktop .dk-search { position: absolute; left: 50%; top: 18px; width: 620px; height: 52px; margin-left: -310px; display: flex; align-items: center; gap: 12px; padding: 0 18px 0 20px; border-radius: 999px; background: color-mix(in srgb, var(--hb-surface) 72%, transparent); border: 1px solid var(--hb-edge-soft); color: var(--hb-ink-muted); font-size: 18px; font-weight: 500; -webkit-backdrop-filter: blur(24px) saturate(1.4); backdrop-filter: blur(24px) saturate(1.4); box-shadow: 0 10px 30px -14px rgba(0,0,0,0.6); transition: background 160ms ease, border-color 160ms ease, color 160ms ease, translate 160ms var(--hb-ease-out); }
+html.desktop[dir="rtl"] .dk-search { left: auto; right: 50%; margin-left: 0; margin-right: -310px; padding: 0 20px 0 18px; }
+html.desktop .dk-search-ico { display: flex; }
+html.desktop .dk-search-ico svg { width: 19px; height: 19px; display: block; }
+html.desktop .dk-search-text { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.desktop .dk-search-key { min-width: 24px; height: 24px; padding: 0 6px; display: flex; align-items: center; justify-content: center; border-radius: 6px; border: 1px solid var(--hb-edge); font-size: 13px; color: var(--hb-ink-muted); }
+html.desktop .dk-search:hover, html.desktop .dk-search.focused, html.desktop .dk-search.active { color: var(--hb-ink); border-color: var(--hb-edge); background: color-mix(in srgb, var(--hb-elevated) 85%, transparent); translate: 0 -1px; }
+html.desktop .dk-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+html.desktop[dir="rtl"] .dk-right { margin-left: 0; margin-right: auto; }
+html.desktop .dk-right .profile-chip { margin: 0; height: 46px; padding: 4px 16px 4px 4px; border-radius: 999px; background: color-mix(in srgb, var(--hb-surface) 72%, transparent); border: 1px solid var(--hb-edge-soft); color: var(--hb-ink-muted); font-size: 17px; font-weight: 600; -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); transition: color 160ms ease, border-color 160ms ease, background 160ms ease, translate 160ms var(--hb-ease-out); }
+html.desktop[dir="rtl"] .dk-right .profile-chip { padding: 4px 4px 4px 16px; }
+html.desktop .dk-right .profile-chip:hover, html.desktop .dk-right .profile-chip.focused { color: var(--hb-ink); border-color: var(--hb-edge); background: color-mix(in srgb, var(--hb-elevated) 85%, transparent); translate: 0 -1px; }
+html.desktop .dk-clock { font-size: 18px; font-weight: 600; color: var(--hb-ink-muted); padding: 0 6px; white-space: nowrap; text-shadow: 0 1px 6px rgba(0,0,0,0.6); }
+
+/* Dock: Harbor's shell (rounded-2xl, p-1.5, surface gradient, blur-xl, long soft shadow). */
+html.desktop .dk-dock { position: fixed; left: 50%; bottom: 26px; z-index: 40; padding: 6px; border-radius: 20px; border: 1px solid var(--hb-edge); background: linear-gradient(180deg, color-mix(in srgb, var(--hb-surface) 88%, transparent), color-mix(in srgb, var(--hb-surface) 72%, transparent)); box-shadow: 0 30px 60px -22px rgba(0,0,0,0.6), 0 4px 18px -6px rgba(0,0,0,0.35); -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); transform: translateX(-50%) translateY(28px); opacity: 0; translate: 0 0; visibility: visible; transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1), opacity 300ms ease, translate 220ms var(--hb-ease-out), visibility 0s linear; }
+html.desktop .dk-dock.dk-in { transform: translateX(-50%) translateY(0); opacity: 1; }
+html.desktop .dk-dock.dk-in.dk-off { opacity: 0; translate: 0 6px; visibility: hidden; transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease-out, translate 220ms var(--hb-ease-out), visibility 0s linear 220ms; }
+html.desktop .dk-track { display: flex; align-items: flex-end; gap: 6px; padding: 12px 8px 8px; }
+html.desktop .dk-slot { position: relative; flex-shrink: 0; height: 58px; width: 58px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; transition: width 140ms var(--hb-spring); }
+html.desktop .dk-item { --dk-s: 1; --dk-lift: 0px; position: relative; width: 58px; height: 58px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border-radius: 16px; border: 1px solid var(--hb-edge-soft); background: var(--hb-elevated); color: var(--hb-ink-muted); box-shadow: 0 2px 6px -2px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.06); transform: translateY(var(--dk-lift)) scale(var(--dk-s)); transform-origin: center bottom; transition: transform 140ms var(--hb-spring), background-color 200ms ease, color 200ms ease, box-shadow 200ms ease, border-color 200ms ease; }
+html.desktop .dk-item.punch { transform: translateY(var(--dk-lift)) scale(0.9); transition: transform 160ms var(--hb-spring), background-color 160ms ease, color 160ms ease, box-shadow 160ms ease; }
+html.desktop .dk-ico { display: block; transform: scale(calc(0.92 + var(--dk-s) * 0.08)); transition: transform 140ms var(--hb-spring); }
 html.desktop .dk-ico svg { width: 25px; height: 25px; display: block; }
-html.desktop .dk-item.active { color: #fff; background: rgba(255,255,255,0.08); }
-html.desktop .dk-item.active::after { content: ""; position: absolute; bottom: 5px; left: 50%; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 3px; background: var(--ac1); box-shadow: 0 0 8px var(--ac1); }
-html.desktop .dk-item.focused { color: #fff; background: rgba(255,255,255,0.18); transform: translateY(-3px) scale(1.08); }
-html.desktop .dk-tip { position: absolute; bottom: 72px; left: 50%; transform: translateX(-50%); padding: 6px 13px; border-radius: 10px; background: rgba(18,20,28,0.9); border: 1px solid rgba(255,255,255,0.08); color: #fff; font-size: 16px; font-weight: 600; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 0.15s; -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
-html.desktop .dk-item.focused .dk-tip { opacity: 1; }
+html.desktop .dk-item.active { background: var(--ac1); color: #fff; border-color: transparent; box-shadow: 0 10px 24px -10px rgba(var(--ac1-rgb), 0.7), inset 0 1px 0 rgba(255,255,255,0.22); }
+html.desktop.grad-theme .dk-item.active { background: linear-gradient(135deg, var(--ac1), var(--ac2), var(--ac3)); }
+html.desktop .dk-item:hover, html.desktop .dk-item.focused { color: var(--hb-ink); border-color: var(--hb-edge); }
+html.desktop .dk-item.active:hover, html.desktop .dk-item.active.focused { color: #fff; }
+html.desktop .dk-item.focused { box-shadow: 0 0 0 2px rgba(255,255,255,0.85), 0 10px 24px -10px rgba(0,0,0,0.6); }
+html.desktop .dk-dot { position: absolute; bottom: -10px; width: 6px; height: 6px; border-radius: 3px; background: var(--ac1); opacity: 0; transform: scale(0.4); transition: opacity 160ms ease, transform 220ms var(--hb-spring); }
+html.desktop .dk-dot.on { opacity: 1; transform: scale(1); }
+html.desktop .dk-tip { position: absolute; bottom: calc(100% + 14px); left: 50%; translate: -50% 4px; padding: 6px 12px; border-radius: 10px; background: color-mix(in srgb, var(--hb-surface) 92%, transparent); border: 1px solid var(--hb-edge); color: var(--hb-ink); font-size: 15px; font-weight: 600; white-space: nowrap; opacity: 0; pointer-events: none; transform: scale(calc(1 / var(--dk-s))); transform-origin: center bottom; transition: opacity 140ms ease-out, translate 180ms var(--hb-ease-out); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+html.desktop .dk-item:hover .dk-tip, html.desktop .dk-item.focused .dk-tip { opacity: 1; translate: -50% 0; }
 
 /* ---- Full-screen hero ---- */
 html.desktop .with-dock .hero { height: 900px; margin-top: -96px; }

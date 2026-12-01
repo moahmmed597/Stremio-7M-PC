@@ -239,26 +239,39 @@ export function topbar(activeId, onTab) {
   return anchor;
 }
 
-// PC app (like Harbor / Apple TV): a top bar (logo, search in the middle, profile and clock) and a
-// small floating dock at the bottom centre with one icon per tab. Both stay fixed over the page.
-// The arrows reach them only at the page's edges ([data-nav-edge] in nav.js); Back jumps to the dock.
+// PC app: Harbor's "MinUI" chrome, ported from its source (MIT, github.com/canonrebel04/harbor,
+// src/chrome/minui-dock.tsx and dock-button.tsx). A light top bar (logo, search, profile, clock)
+// and a floating dock of square tab buttons at the bottom centre that magnify under the mouse like
+// the macOS dock. Both fade in and out with Harbor's timing: 180 ms opacity + a 6 px slide.
+// The arrows reach them only at the page edges ([data-nav-edge] in nav.js); Back opens the dock.
+const DK_BASE = 58; // Harbor: 54 at a 16 px root; this page is 1920 px wide
+const DK_GAP = 6;
+const DK_RANGE = 150; // Harbor MAG_RANGE
+const DK_PEAK = 1.42; // Harbor MAG_PEAK
 const dkSyncs = [];
 const dkMouse = { top: false, bottom: false };
 if (isDesktop()) {
   document.addEventListener('mousemove', (e) => {
+    const vh = window.innerHeight || 1080;
     const t0 = e.clientY < 110;
-    const b0 = e.clientY > (window.innerHeight || 1080) - 130;
+    const b0 = e.clientY > vh - 150;
     if (t0 === dkMouse.top && b0 === dkMouse.bottom) return;
     dkMouse.top = t0;
     dkMouse.bottom = b0;
     dkSyncs.forEach((f) => f());
   });
-  // The mouse left the window: the bars rest again.
   document.documentElement.addEventListener('mouseleave', () => {
     dkMouse.top = false;
     dkMouse.bottom = false;
     dkSyncs.forEach((f) => f());
   });
+}
+
+// Harbor's magnify(): a cosine bump around the pointer.
+function dkMagnify(distance) {
+  if (distance > DK_RANGE) return 1;
+  const k = 1 - distance / DK_RANGE;
+  return 1 + (DK_PEAK - 1) * ((1 - Math.cos(k * Math.PI)) / 2);
 }
 
 function desktopBar(activeId, onTab) {
@@ -271,48 +284,117 @@ function desktopBar(activeId, onTab) {
   const search = h('div.dk-search', { focusable: true, cls: activeId === 'search' ? 'active' : '', onSelect: () => onTab('search') }, [
     h('span.dk-search-ico', { html: NAV_ICONS.search }),
     h('span.dk-search-text', { text: t('Buscar filmes e séries...') }),
+    h('span.dk-search-key', { text: '/' }),
   ]);
   const top = h('div.dk-top', { 'data-group': '', 'data-trap': '', 'data-nav-edge': 'top', 'data-scroll-stop': '' }, [
-    h('div.dk-brand', null, h('img.dk-brand-logo', { src: 'icon.png', alt: 'Stremio 7M' })),
+    h('div.dk-brand', { focusable: true, onSelect: () => onTab('home') }, h('img.dk-brand-logo', { src: 'icon.png', alt: 'Stremio 7M' })),
     search,
     h('div.dk-right', null, [profileButton(onTab), clock]),
   ]);
-  const dock = h(
-    'div.dk-dock',
-    { 'data-group': '', 'data-trap': '', 'data-nav-edge': 'bottom', 'data-scroll-stop': '' },
-    tabs.map((tab) =>
-      h('div.dk-item', { focusable: true, cls: tab.id === activeId ? 'active' : '', onSelect: () => onTab(tab.id) }, [
-        h('span.dk-ico', { html: NAV_ICONS[tab.id] || NAV_ICONS.home }),
-        h('span.dk-tip', { text: t(tab.label) }),
-      ])
-    )
-  );
+
+  // ---- Dock: slot (its width grows with the scale) > square button > icon; a dot under the open tab.
+  const slots = [];
+  const track = h('div.dk-track');
+  tabs.forEach((tab) => {
+    const active = tab.id === activeId;
+    const btn = h('div.dk-item', {
+      focusable: true,
+      cls: active ? 'active' : '',
+      onSelect: () => {
+        // Harbor's "punch": a quick press-in before the tab opens.
+        btn.classList.add('punch');
+        setTimeout(() => btn.classList.remove('punch'), 220);
+        onTab(tab.id);
+      },
+    }, [h('span.dk-ico', { html: NAV_ICONS[tab.id] || NAV_ICONS.home }), h('span.dk-tip', { text: t(tab.label) })]);
+    const slot = h('div.dk-slot', null, [btn, h('span.dk-dot', { cls: active ? 'on' : '' })]);
+    slot.__btn = btn;
+    slots.push(slot);
+    track.appendChild(slot);
+  });
+  const dock = h('div.dk-dock', { 'data-group': '', 'data-trap': '', 'data-nav-edge': 'bottom', 'data-scroll-stop': '' }, track);
   const act = dock.querySelector('.dk-item.active');
   if (act) dock.__last = act;
+
+  // Scales for a pointer at x (px from the track's start), Harbor's two-pass centres.
+  let centers = null;
+  const baseCenters = () => slots.map((_, i) => i * (DK_BASE + DK_GAP) + DK_BASE / 2);
+  function magnifyAt(x) {
+    const c = centers && centers.length === slots.length ? centers : baseCenters();
+    const scales = c.map((cx) => (x === null ? 1 : dkMagnify(Math.abs(x - cx))));
+    let run = 0;
+    centers = scales.map((s) => {
+      const w = DK_BASE * s;
+      const mid = run + w / 2;
+      run += w + DK_GAP;
+      return mid;
+    });
+    slots.forEach((slot, i) => {
+      const s = scales[i];
+      const lift = s > 1 ? (s - 1) * 16 : 0;
+      slot.style.width = DK_BASE * s + 'px';
+      slot.style.zIndex = String(Math.round(s * 100));
+      slot.__btn.style.setProperty('--dk-s', String(s));
+      slot.__btn.style.setProperty('--dk-lift', -lift + 'px');
+    });
+  }
+  let pointer = false;
+  track.addEventListener('mousemove', (e) => {
+    pointer = true;
+    const r = track.getBoundingClientRect();
+    const rtl = getComputedStyle(track).direction === 'rtl';
+    // The page is zoomed by the window (WebView zoom), so both values are in page pixels.
+    magnifyAt(rtl ? r.right - e.clientX : e.clientX - r.left);
+  });
+  track.addEventListener('mouseleave', () => {
+    pointer = false;
+    focusMagnify();
+    sync();
+  });
+  // Keyboard / remote: the focused button magnifies itself and its neighbours the same way.
+  function focusMagnify() {
+    if (pointer) return;
+    const cur = nav.current();
+    const i = slots.findIndex((s) => s.__btn === cur);
+    if (i < 0) return magnifyAt(null);
+    centers = null;
+    magnifyAt(i * (DK_BASE + DK_GAP) + DK_BASE / 2);
+  }
+
   const anchor = h('div.dk-anchor', null, [top, dock]);
-  // Like Harbor: once the page is scrolled down, both bars slide away; they come back at the top
-  // of the page, when the focus goes into them (arrows at the edge, Back) or the mouse nears them.
+  // Shown while the pointer is near the bottom, over it, or the focus is in it; otherwise it
+  // fades away like Harbor's chrome. The top bar does the same once the page is scrolled down.
+  let hideTimer = null;
+  let intro = true;
   const sync = () => {
     const sc = anchor.parentNode;
     if (!sc) return;
     const cur = nav.current();
+    const inDock = !!(cur && dock.contains(cur));
     const down = sc.scrollTop > 60;
-    top.classList.toggle('dk-hide', down && !(cur && top.contains(cur)) && !dkMouse.top);
-    // The dock rests faint and low (like a shadow) until the mouse comes near or the focus enters it.
-    dock.classList.toggle('dk-dim', !(cur && dock.contains(cur)) && !dkMouse.bottom);
+    top.classList.toggle('dk-off', down && !(cur && top.contains(cur)) && !dkMouse.top);
+    const want = intro || inDock || pointer || dkMouse.bottom;
+    clearTimeout(hideTimer);
+    if (want) dock.classList.remove('dk-off');
+    else hideTimer = setTimeout(() => dock.classList.add('dk-off'), 450);
   };
-  const later = () => setTimeout(sync, 0);
+  const later = () =>
+    setTimeout(() => {
+      focusMagnify();
+      sync();
+    }, 0);
   Array.prototype.forEach.call(anchor.querySelectorAll('[data-focus]'), (el) => {
     el.__focus = later;
     el.__blur = later;
   });
   dkSyncs.push(sync);
-  setTimeout(sync, 0);
   anchor.__destroy = () => {
     clearInterval(timer);
+    clearTimeout(hideTimer);
     const i = dkSyncs.indexOf(sync);
     if (i >= 0) dkSyncs.splice(i, 1);
   };
+  magnifyAt(null);
   setTimeout(() => {
     const sc = anchor.parentNode;
     if (sc && sc.classList) {
@@ -322,6 +404,12 @@ function desktopBar(activeId, onTab) {
     }
     const v = anchor.closest ? anchor.closest('.view') : null;
     if (v) v.classList.add('has-dock');
+    // Harbor's mount: the dock rises 28 px into place, then rests until it is wanted.
+    requestAnimationFrame(() => dock.classList.add('dk-in'));
+    setTimeout(() => {
+      intro = false;
+      sync();
+    }, 2200);
   }, 0);
   return anchor;
 }

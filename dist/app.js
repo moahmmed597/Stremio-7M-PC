@@ -10047,6 +10047,10 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     }, 0);
     return anchor;
   }
+  var DK_BASE = 58;
+  var DK_GAP = 6;
+  var DK_RANGE = 150;
+  var DK_PEAK = 1.42;
   var dkSyncs = [];
   var dkMouse = {
     top: false,
@@ -10054,8 +10058,9 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
   };
   if (isDesktop()) {
     document.addEventListener("mousemove", function (e) {
+      var vh = window.innerHeight || 1080;
       var t0 = e.clientY < 110;
-      var b0 = e.clientY > (window.innerHeight || 1080) - 130;
+      var b0 = e.clientY > vh - 150;
       if (t0 === dkMouse.top && b0 === dkMouse.bottom) return;
       dkMouse.top = t0;
       dkMouse.bottom = b0;
@@ -10070,6 +10075,11 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         return f();
       });
     });
+  }
+  function dkMagnify(distance) {
+    if (distance > DK_RANGE) return 1;
+    var k = 1 - distance / DK_RANGE;
+    return 1 + (DK_PEAK - 1) * ((1 - Math.cos(k * Math.PI)) / 2);
   }
   function desktopBar(activeId, onTab) {
     var clock = h("div.dk-clock");
@@ -10092,59 +10102,140 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       html: NAV_ICONS.search
     }), h("span.dk-search-text", {
       text: t("Buscar filmes e séries...")
+    }), h("span.dk-search-key", {
+      text: "/"
     })]);
     var top2 = h("div.dk-top", {
       "data-group": "",
       "data-trap": "",
       "data-nav-edge": "top",
       "data-scroll-stop": ""
-    }, [h("div.dk-brand", null, h("img.dk-brand-logo", {
+    }, [h("div.dk-brand", {
+      focusable: true,
+      onSelect: function onSelect() {
+        return onTab("home");
+      }
+    }, h("img.dk-brand-logo", {
       src: "icon.png",
       alt: "Stremio 7M"
     })), search4, h("div.dk-right", null, [profileButton(onTab), clock])]);
-    var dock = h("div.dk-dock", {
-      "data-group": "",
-      "data-trap": "",
-      "data-nav-edge": "bottom",
-      "data-scroll-stop": ""
-    }, tabs2.map(function (tab) {
-      return h("div.dk-item", {
+    var slots = [];
+    var track = h("div.dk-track");
+    tabs2.forEach(function (tab) {
+      var active3 = tab.id === activeId;
+      var btn = h("div.dk-item", {
         focusable: true,
-        cls: tab.id === activeId ? "active" : "",
+        cls: active3 ? "active" : "",
         onSelect: function onSelect() {
-          return onTab(tab.id);
+          btn.classList.add("punch");
+          setTimeout(function () {
+            return btn.classList.remove("punch");
+          }, 220);
+          onTab(tab.id);
         }
       }, [h("span.dk-ico", {
         html: NAV_ICONS[tab.id] || NAV_ICONS.home
       }), h("span.dk-tip", {
         text: t(tab.label)
       })]);
-    }));
+      var slot = h("div.dk-slot", null, [btn, h("span.dk-dot", {
+        cls: active3 ? "on" : ""
+      })]);
+      slot.__btn = btn;
+      slots.push(slot);
+      track.appendChild(slot);
+    });
+    var dock = h("div.dk-dock", {
+      "data-group": "",
+      "data-trap": "",
+      "data-nav-edge": "bottom",
+      "data-scroll-stop": ""
+    }, track);
     var act = dock.querySelector(".dk-item.active");
     if (act) dock.__last = act;
+    var centers = null;
+    var baseCenters = function baseCenters() {
+      return slots.map(function (_, i) {
+        return i * (DK_BASE + DK_GAP) + DK_BASE / 2;
+      });
+    };
+    function magnifyAt(x) {
+      var c = centers && centers.length === slots.length ? centers : baseCenters();
+      var scales = c.map(function (cx) {
+        return x === null ? 1 : dkMagnify(Math.abs(x - cx));
+      });
+      var run3 = 0;
+      centers = scales.map(function (s) {
+        var w = DK_BASE * s;
+        var mid = run3 + w / 2;
+        run3 += w + DK_GAP;
+        return mid;
+      });
+      slots.forEach(function (slot, i) {
+        var s = scales[i];
+        var lift = s > 1 ? (s - 1) * 16 : 0;
+        slot.style.width = DK_BASE * s + "px";
+        slot.style.zIndex = String(Math.round(s * 100));
+        slot.__btn.style.setProperty("--dk-s", String(s));
+        slot.__btn.style.setProperty("--dk-lift", -lift + "px");
+      });
+    }
+    var pointer = false;
+    track.addEventListener("mousemove", function (e) {
+      pointer = true;
+      var r = track.getBoundingClientRect();
+      var rtl = getComputedStyle(track).direction === "rtl";
+      magnifyAt(rtl ? r.right - e.clientX : e.clientX - r.left);
+    });
+    track.addEventListener("mouseleave", function () {
+      pointer = false;
+      focusMagnify();
+      sync();
+    });
+    function focusMagnify() {
+      if (pointer) return;
+      var cur = current2();
+      var i = slots.findIndex(function (s) {
+        return s.__btn === cur;
+      });
+      if (i < 0) return magnifyAt(null);
+      centers = null;
+      magnifyAt(i * (DK_BASE + DK_GAP) + DK_BASE / 2);
+    }
     var anchor = h("div.dk-anchor", null, [top2, dock]);
+    var hideTimer = null;
+    var intro = true;
     var sync = function sync() {
       var sc = anchor.parentNode;
       if (!sc) return;
       var cur = current2();
+      var inDock = !!(cur && dock.contains(cur));
       var down = sc.scrollTop > 60;
-      top2.classList.toggle("dk-hide", down && !(cur && top2.contains(cur)) && !dkMouse.top);
-      dock.classList.toggle("dk-dim", !(cur && dock.contains(cur)) && !dkMouse.bottom);
+      top2.classList.toggle("dk-off", down && !(cur && top2.contains(cur)) && !dkMouse.top);
+      var want = intro || inDock || pointer || dkMouse.bottom;
+      clearTimeout(hideTimer);
+      if (want) dock.classList.remove("dk-off");else hideTimer = setTimeout(function () {
+        return dock.classList.add("dk-off");
+      }, 450);
     };
     var later = function later() {
-      return setTimeout(sync, 0);
+      return setTimeout(function () {
+        focusMagnify();
+        sync();
+      }, 0);
     };
     Array.prototype.forEach.call(anchor.querySelectorAll("[data-focus]"), function (el) {
       el.__focus = later;
       el.__blur = later;
     });
     dkSyncs.push(sync);
-    setTimeout(sync, 0);
     anchor.__destroy = function () {
       clearInterval(timer2);
+      clearTimeout(hideTimer);
       var i = dkSyncs.indexOf(sync);
       if (i >= 0) dkSyncs.splice(i, 1);
     };
+    magnifyAt(null);
     setTimeout(function () {
       var sc = anchor.parentNode;
       if (sc && sc.classList) {
@@ -10154,6 +10245,13 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       }
       var v = anchor.closest ? anchor.closest(".view") : null;
       if (v) v.classList.add("has-dock");
+      requestAnimationFrame(function () {
+        return dock.classList.add("dk-in");
+      });
+      setTimeout(function () {
+        intro = false;
+        sync();
+      }, 2200);
     }, 0);
     return anchor;
   }
@@ -31519,7 +31617,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
   var REPO = "moahmmed597/7M-Samsung";
   var REPO_URL = "https://github.com/" + REPO;
   var VERSION = "1.2.0";
-  var BUILD = "2026-12-01T03:24:56.475Z";
+  var BUILD = "2026-12-01T03:32:06.595Z";
   var RAW = "https://raw.githubusercontent.com/" + REPO + "/main/";
   var PURGE = "https://purge.jsdelivr.net/gh/" + REPO + "/";
   var FILES = ["package.json", "dist/index.html", "dist/loader.js", "dist/app.js", "dist/app.css", "dist/remote-service.js", "dist/build.json"];
