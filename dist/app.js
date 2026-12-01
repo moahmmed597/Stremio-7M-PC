@@ -10055,10 +10055,17 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
   if (isDesktop()) {
     document.addEventListener("mousemove", function (e) {
       var t0 = e.clientY < 110;
-      var b0 = e.clientY > 1080 - 130;
+      var b0 = e.clientY > (window.innerHeight || 1080) - 130;
       if (t0 === dkMouse.top && b0 === dkMouse.bottom) return;
       dkMouse.top = t0;
       dkMouse.bottom = b0;
+      dkSyncs.forEach(function (f) {
+        return f();
+      });
+    });
+    document.documentElement.addEventListener("mouseleave", function () {
+      dkMouse.top = false;
+      dkMouse.bottom = false;
       dkSyncs.forEach(function (f) {
         return f();
       });
@@ -10122,7 +10129,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       var cur = current2();
       var down = sc.scrollTop > 60;
       top2.classList.toggle("dk-hide", down && !(cur && top2.contains(cur)) && !dkMouse.top);
-      dock.classList.toggle("dk-hide", down && !(cur && dock.contains(cur)) && !dkMouse.bottom);
+      dock.classList.toggle("dk-dim", !(cur && dock.contains(cur)) && !dkMouse.bottom);
     };
     var later = function later() {
       return setTimeout(sync, 0);
@@ -10132,6 +10139,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       el.__blur = later;
     });
     dkSyncs.push(sync);
+    setTimeout(sync, 0);
     anchor.__destroy = function () {
       clearInterval(timer2);
       var i = dkSyncs.indexOf(sync);
@@ -31511,7 +31519,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
   var REPO = "moahmmed597/7M-Samsung";
   var REPO_URL = "https://github.com/" + REPO;
   var VERSION = "1.2.0";
-  var BUILD = "2026-12-01T03:21:55.796Z";
+  var BUILD = "2026-12-01T03:24:56.475Z";
   var RAW = "https://raw.githubusercontent.com/" + REPO + "/main/";
   var PURGE = "https://purge.jsdelivr.net/gh/" + REPO + "/";
   var FILES = ["package.json", "dist/index.html", "dist/loader.js", "dist/app.js", "dist/app.css", "dist/remote-service.js", "dist/build.json"];

@@ -247,10 +247,16 @@ const dkMouse = { top: false, bottom: false };
 if (isDesktop()) {
   document.addEventListener('mousemove', (e) => {
     const t0 = e.clientY < 110;
-    const b0 = e.clientY > 1080 - 130;
+    const b0 = e.clientY > (window.innerHeight || 1080) - 130;
     if (t0 === dkMouse.top && b0 === dkMouse.bottom) return;
     dkMouse.top = t0;
     dkMouse.bottom = b0;
+    dkSyncs.forEach((f) => f());
+  });
+  // The mouse left the window: the bars rest again.
+  document.documentElement.addEventListener('mouseleave', () => {
+    dkMouse.top = false;
+    dkMouse.bottom = false;
     dkSyncs.forEach((f) => f());
   });
 }
@@ -292,7 +298,8 @@ function desktopBar(activeId, onTab) {
     const cur = nav.current();
     const down = sc.scrollTop > 60;
     top.classList.toggle('dk-hide', down && !(cur && top.contains(cur)) && !dkMouse.top);
-    dock.classList.toggle('dk-hide', down && !(cur && dock.contains(cur)) && !dkMouse.bottom);
+    // The dock rests faint and low (like a shadow) until the mouse comes near or the focus enters it.
+    dock.classList.toggle('dk-dim', !(cur && dock.contains(cur)) && !dkMouse.bottom);
   };
   const later = () => setTimeout(sync, 0);
   Array.prototype.forEach.call(anchor.querySelectorAll('[data-focus]'), (el) => {
@@ -300,6 +307,7 @@ function desktopBar(activeId, onTab) {
     el.__blur = later;
   });
   dkSyncs.push(sync);
+  setTimeout(sync, 0);
   anchor.__destroy = () => {
     clearInterval(timer);
     const i = dkSyncs.indexOf(sync);
