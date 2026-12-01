@@ -1,4 +1,5 @@
-// mpv inside the app window. mpv runs as its own process, drawing into the app window (--wid) under
+// mpv inside the app window. With libmpv-2.dll on the PC (libmpv.rs) mpv runs inside the app process
+// (like Harbor and Nuvio); otherwise, as before: mpv runs as its own process, drawing into the app window (--wid) under
 // the web page, which turns transparent while a video plays. Commands go over mpv's JSON IPC (a
 // named pipe); a second connection observes properties and forwards every event to the page as the
 // Tauri event "mpv" (src/js/lib/mpvvideo.js listens to it).
@@ -83,36 +84,32 @@ fn running(m: &Mpv) -> bool {
 pub fn ensure() -> Result<(), String> {
     let m = MPV.get().ok_or("mpv not ready")?;
     let _one = STARTING.lock().unwrap(); // one mpv, even when several commands arrive at once
+    if crate::libmpv::available() {
+        if crate::libmpv::running() {
+            return Ok(());
+        }
+        let opts: Vec<(String, String)> = options(m)
+            .into_iter()
+            .filter_map(|a| {
+                let a = a.trim_start_matches("--").to_string();
+                let (k, v) = a.split_once('=')?;
+                Some((k.to_string(), v.to_string()))
+            })
+            .collect();
+        let app = m.app.clone();
+        return crate::libmpv::start(&opts, OBSERVED, move |line| {
+            if line.contains("\"video-reconfig\"") || line.contains("\"file-loaded\"") {
+                keep_under_page();
+            }
+            let _ = app.emit("mpv", line);
+        });
+    }
     if running(m) {
         return Ok(());
     }
-    let conf = config_dir();
     let mut cmd = Command::new(find_mpv());
-    cmd.args([
-        format!("--input-ipc-server={}", m.pipe),
-        format!("--wid={}", m.wid),
-        format!("--config-dir={}", conf.display()),
-        "--config=yes".into(),
-        "--idle=yes".into(),
-        "--force-window=no".into(),
-        "--keep-open=yes".into(),
-        "--osc=no".into(),
-        "--osd-level=0".into(),
-        "--input-default-bindings=no".into(),
-        "--input-vo-keyboard=no".into(),
-        "--input-cursor=no".into(),
-        "--cursor-autohide=no".into(),
-        "--hwdec=auto-safe".into(),
-        "--sub-visibility=no".into(),
-        "--sub-auto=no".into(),
-        "--cache=yes".into(),
-        "--demuxer-max-bytes=400MiB".into(),
-        "--demuxer-max-back-bytes=100MiB".into(),
-        format!("--user-agent={}", crate::service::BROWSER_UA),
-        "--terminal=no".into(),
-        format!("--log-file={}", conf.parent().unwrap_or(&conf).join("mpv.log").display()),
-        "--msg-level=all=info".into(),
-    ]);
+    cmd.arg(format!("--input-ipc-server={}", m.pipe));
+    cmd.args(options(m));
     cmd.stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null());
     #[cfg(windows)]
     {
@@ -135,6 +132,35 @@ pub fn ensure() -> Result<(), String> {
     let app = m.app.clone();
     thread::spawn(move || event_loop(app));
     Ok(())
+}
+
+/// mpv's settings, the same for libmpv and for mpv.exe.
+fn options(m: &Mpv) -> Vec<String> {
+    let conf = config_dir();
+    vec![
+        format!("--wid={}", m.wid),
+        format!("--config-dir={}", conf.display()),
+        "--config=yes".into(),
+        "--idle=yes".into(),
+        "--force-window=no".into(),
+        "--keep-open=yes".into(),
+        "--osc=no".into(),
+        "--osd-level=0".into(),
+        "--input-default-bindings=no".into(),
+        "--input-vo-keyboard=no".into(),
+        "--input-cursor=no".into(),
+        "--cursor-autohide=no".into(),
+        "--hwdec=auto-safe".into(),
+        "--sub-visibility=no".into(),
+        "--sub-auto=no".into(),
+        "--cache=yes".into(),
+        "--demuxer-max-bytes=400MiB".into(),
+        "--demuxer-max-back-bytes=100MiB".into(),
+        format!("--user-agent={}", crate::service::BROWSER_UA),
+        "--terminal=no".into(),
+        format!("--log-file={}", conf.parent().unwrap_or(&conf).join("mpv.log").display()),
+        "--msg-level=all=info".into(),
+    ]
 }
 
 fn open_pipe() -> std::io::Result<File> {
@@ -178,6 +204,9 @@ fn event_loop(app: AppHandle) {
 /// One command over a fresh connection; returns mpv's "data".
 pub fn command(args: Value) -> Result<Value, String> {
     ensure()?;
+    if crate::libmpv::available() {
+        return crate::libmpv::command(&args);
+    }
     let id = NEXT_ID.fetch_add(1, Ordering::SeqCst);
     let mut pipe = open_pipe().map_err(|e| e.to_string())?;
     let line = json!({ "command": args, "request_id": id }).to_string() + "\n";
@@ -194,6 +223,7 @@ pub fn command(args: Value) -> Result<Value, String> {
 }
 
 pub fn quit() {
+    crate::libmpv::quit();
     if let Some(m) = MPV.get() {
         if let Some(mut c) = m.child.lock().unwrap().take() {
             let _ = c.kill();

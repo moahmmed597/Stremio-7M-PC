@@ -2,6 +2,7 @@
 // and the TV service (phone remote, plugin requests, backup) on port 8095 in Rust.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod libmpv;
 mod mkv;
 mod mpv;
 mod service;
