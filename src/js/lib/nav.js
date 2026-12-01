@@ -149,7 +149,8 @@ export function ensureVisible(el) {
       if (anchor && node.contains(anchor)) {
         // Fileiras: alinha o topo da fileira, como na tela inicial do Stremio.
         const ar = anchor.getBoundingClientRect();
-        target += ar.top - nr.top - parseInt(anchor.getAttribute('data-anchor') || '0', 10);
+        // [data-anchor-top]: room kept for a bar fixed over the top of the page (PC app).
+        target += ar.top - nr.top - parseInt(anchor.getAttribute('data-anchor') || '0', 10) - parseInt(node.getAttribute('data-anchor-top') || '0', 10);
       } else if (er.top < nr.top + pad) target -= nr.top + pad - er.top;
       else if (er.bottom > nr.bottom - pad) target += er.bottom - (nr.bottom - pad);
       target = Math.max(0, Math.min(target, node.scrollHeight - node.clientHeight));
@@ -187,7 +188,8 @@ export function focusFirst(root) {
   if (!layer) return;
   const scope = root || layer.root;
   const pref = $$('[data-autofocus]', scope).filter(isVisible)[0];
-  const el = pref || candidates(scope)[0];
+  const all = candidates(scope);
+  const el = pref || all.filter((e) => !e.closest('[data-nav-edge]'))[0] || all[0];
   if (el) focus(el);
 }
 
@@ -212,7 +214,10 @@ export function move(dir) {
     if (group.hasAttribute('data-trap')) return false;
   }
   const all = candidates(layer.root).filter((e) => e !== cur);
-  let best = pick(all, cur, dir);
+  // Bars fixed at a screen edge ([data-nav-edge], the PC app's top bar and dock) are reached only
+  // when nothing else lies that way, so the arrows go through the page first.
+  const inPage = all.filter((e) => !e.closest('[data-nav-edge]'));
+  let best = inPage.length === all.length ? pick(all, cur, dir) : pick(inPage, cur, dir) || pick(all, cur, dir);
   if (!best) return false;
   const bg = best.closest('[data-group]');
   if (bg && bg !== group && bg.__last && bg.contains(bg.__last) && isVisible(bg.__last)) best = bg.__last;

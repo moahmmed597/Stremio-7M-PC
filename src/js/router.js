@@ -1,7 +1,7 @@
 // Pilha de telas. Cada tela: { el, layer, onShow, onHide, onBack, destroy }.
 import * as nav from './lib/nav.js';
 import { platformBack } from './lib/luna.js';
-import { confirmDialog, closeMenus } from './ui.js';
+import { confirmDialog, closeMenus, focusDock } from './ui.js';
 import { loadVisibleImages, unloadImages } from './lib/dom.js';
 import { t } from './lib/i18n.js';
 
@@ -63,6 +63,8 @@ export function back() {
     pop();
     return;
   }
+  // PC app: Back first goes to the dock at the bottom.
+  if (focusDock(view)) return;
   if (view && view.tabId && view.tabId !== 'home') {
     goTab('home');
     return;

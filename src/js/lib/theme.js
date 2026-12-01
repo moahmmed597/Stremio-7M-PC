@@ -1,3 +1,5 @@
+import { isDesktop } from './platform.js';
+
 // Colour themes. The stylesheet is written in the purple theme; another theme fetches it once,
 // swaps the purple shades for the theme's and adds the result after the original.
 export const THEMES = [
@@ -26,7 +28,20 @@ export const THEMES = [
   { id: 'samsung', label: 'Azul Samsung', main: '#1428a0', light: '#2b50d6', pale: '#8ea7ff' },
   { id: 'cyberpunk', label: 'Cyberpunk neon', main: '#00c8d7', light: '#00f0ff', pale: '#a5faff' },
   { id: 'sunset', label: 'Pôr do sol', main: '#ea580c', light: '#f97316', pale: '#fdba74' },
+  // PC app only: gradients of 2 or 3 colours (buttons, focus, dock, hero shading). `grad` is drawn
+  // with CSS variables on html.desktop; main/light/pale recolour the rest like the solid themes.
+  { id: 'g-aurora', label: 'Aurora (degradê)', main: '#7b5bf5', light: '#2fb8e0', pale: '#d9f3ff', grad: ['#7b5bf5', '#2fb8e0', '#3fd9a0'], desktopOnly: true },
+  { id: 'g-sunset', label: 'Crepúsculo (degradê)', main: '#f5576c', light: '#f7a440', pale: '#ffe9d6', grad: ['#f5576c', '#f7a440', '#ffd36e'], desktopOnly: true },
+  { id: 'g-ocean', label: 'Oceano (degradê)', main: '#2a6fdb', light: '#2ac3e0', pale: '#dcf6ff', grad: ['#1e3c72', '#2a6fdb', '#2ac3e0'], desktopOnly: true },
+  { id: 'g-royal', label: 'Real (degradê)', main: '#8e2de2', light: '#e94e77', pale: '#fbe0ff', grad: ['#8e2de2', '#e94e77'], desktopOnly: true },
+  { id: 'g-mint', label: 'Menta (degradê)', main: '#11998e', light: '#38ef7d', pale: '#dcffe9', grad: ['#11998e', '#38ef7d'], desktopOnly: true },
+  { id: 'g-cherry', label: 'Cereja (degradê)', main: '#c31432', light: '#ef5da8', pale: '#ffe0ee', grad: ['#4a00e0', '#c31432', '#ef5da8'], desktopOnly: true },
 ];
+
+// The themes this device offers (the gradients exist only in the PC app).
+export function themesHere() {
+  return THEMES.filter((x) => !x.desktopOnly || isDesktop());
+}
 
 // Shapes and sizes (Settings → Appearance), applied as classes on <body>.
 export const SHAPES = [
@@ -94,10 +109,26 @@ function recolor(css, th) {
   return css;
 }
 
+// PC app: the accent as 1-3 colours for the gradients in the desktop look.
+function setGradient(th) {
+  if (!isDesktop()) return;
+  const g = (th && th.grad) || [th ? th.main : BASE.main];
+  const c = [g[0], g[1] || g[0], g[2] || g[1] || g[0]];
+  const st = document.documentElement.style;
+  st.setProperty('--ac1', c[0]);
+  st.setProperty('--ac2', c[1]);
+  st.setProperty('--ac3', c[2]);
+  st.setProperty('--ac1-rgb', rgb(c[0]));
+  st.setProperty('--ac2-rgb', rgb(c[1]));
+  document.documentElement.classList.toggle('grad-theme', !!(th && th.grad));
+}
+
 export function apply(id) {
   const old = document.getElementById('theme-css');
   if (old) old.parentNode.removeChild(old);
-  const th = THEMES.find((x) => x.id === id);
+  let th = THEMES.find((x) => x.id === id);
+  if (th && th.desktopOnly && !isDesktop()) th = null;
+  setGradient(th || BASE);
   if (!th || th === BASE) return;
   const x = new XMLHttpRequest();
   x.open('GET', (window.__KAI_BASE__ || '') + 'app.css'); // where loader.js took it from

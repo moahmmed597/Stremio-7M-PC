@@ -1273,7 +1273,7 @@ export function SettingsView() {
         row(t('Cor do app'), t('Cor de destaque de botões, foco e barras'), t(curTheme.label), () =>
           menu(
             t('Cor do app'),
-            theme.THEMES.map((x) => ({ label: '● ' + t(x.label), value: x.id, checked: x.id === curTheme.id })),
+            theme.themesHere().map((x) => ({ label: (x.grad ? '◐ ' : '● ') + t(x.label), value: x.id, checked: x.id === curTheme.id })),
             {
               onPick: (v) => {
                 store.saveSettings({ theme: v, themePicked: true });

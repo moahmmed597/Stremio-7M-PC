@@ -7,7 +7,7 @@ import { KEY } from '../lib/nav.js';
 import * as addons from '../api/addons.js';
 import * as stremio from '../api/stremio.js';
 import * as hero from '../api/hero.js';
-import { topbar, card, spinnerLine } from '../ui.js';
+import { topbar, card, spinnerLine, toast } from '../ui.js';
 import * as router from '../router.js';
 import { openDetails } from './details.js';
 import * as newEpisodes from '../api/newEpisodes.js';
@@ -26,6 +26,7 @@ import { ContinueRow } from './continueRow.js';
 import { FRANCHISES } from '../data/franchises.js';
 import { watchedCount, displayName, openFranchise, POSTER } from './collections.js';
 import * as watched from '../lib/watched.js';
+import { isDesktop } from '../lib/platform.js';
 
 const ROTATE_MS = 8000;
 
@@ -437,7 +438,10 @@ function buildHero() {
   const dots = h('div.hero-dots');
   const watchBtn = h('div.btn.primary', { focusable: true, html: '<span class="ico">▶</span>' + t('Assistir'), onSelect: () => open(true) });
   const infoBtn = h('div.btn', { focusable: true, html: '<span class="ico">ⓘ</span>' + t('Detalhes'), onSelect: () => open(false) });
-  const buttons = h('div.hero-buttons', { 'data-group': '' }, [watchBtn, infoBtn]);
+  // PC app (like Harbor): "Add to Watchlist" between the two, the Stremio library of the account.
+  const DESK = isDesktop();
+  const listBtn = DESK ? h('div.btn.hero-list', { focusable: true, onSelect: () => toggleList() }) : null;
+  const buttons = h('div.hero-buttons', { 'data-group': '' }, DESK ? [watchBtn, listBtn, infoBtn] : [watchBtn, infoBtn]);
   buttons.__last = watchBtn; // entrar no banner sempre pelo "Assistir"
   const ambient = h('div.hero-ambient');
   const el = h('div.hero', { 'data-anchor': '0' }, [
@@ -524,6 +528,31 @@ function buildHero() {
     }, 4000);
   }
 
+  function fillList() {
+    if (!listBtn) return;
+    const it = items[index];
+    const inLib = !!(it && stremio.isInLibrary(it.id));
+    listBtn.innerHTML = '<span class="ico">' + (inLib ? '✓' : '+') + '</span>' + escapeHtml(inLib ? t('Na biblioteca') : t('Adicionar à lista'));
+    listBtn.classList.toggle('on', inLib);
+  }
+
+  function toggleList() {
+    const it = items[index];
+    if (!it) return;
+    if (!stremio.isLoggedIn()) {
+      toast(t('Entre na sua conta Stremio para usar a lista.'));
+      return;
+    }
+    const add = !stremio.isInLibrary(it.id);
+    stremio
+      .setInLibrary({ id: it.id, type: it.type, name: it.name, poster: it.poster, background: it.background }, add)
+      .then(() => {
+        fillList();
+        toast(add ? t('Adicionado à biblioteca') : t('Removido da biblioteca'));
+      })
+      .catch(() => toast(t('Não foi possível abrir agora.')));
+  }
+
   function open(play) {
     const it = items[index];
     if (it) openDetails(it.type, it.id, { autoStreams: play });
@@ -564,7 +593,16 @@ function buildHero() {
     if (it.year) parts.push(it.year);
     if (it.runtime) parts.push(it.runtime);
     if (it.genres && it.genres.length) parts.push(it.genres.slice(0, 3).join(', '));
-    meta.innerHTML = (it.rating ? '<span class="imdb">★ ' + escapeHtml(it.rating) + '</span> · ' : '') + escapeHtml(parts.join(' · '));
+    if (DESK) {
+      // Harbor's line: Year 2026  [IMDb] 9.4  Runtime 175 min  Genres
+      const cell = (k, v) => '<span class="hm-cell"><span class="hm-k">' + escapeHtml(k) + '</span> ' + escapeHtml(v) + '</span>';
+      meta.innerHTML =
+        (it.year ? cell(t('Ano'), it.year) : '') +
+        (it.rating ? '<span class="hm-cell"><span class="hm-imdb">IMDb</span> ' + escapeHtml(it.rating) + '</span>' : '') +
+        (it.runtime ? cell(t('Duração'), it.runtime) : '') +
+        (it.genres && it.genres.length ? '<span class="hm-cell hm-genres">' + escapeHtml(it.genres.slice(0, 3).join(' · ')) + '</span>' : '');
+      fillList();
+    } else meta.innerHTML = (it.rating ? '<span class="imdb">★ ' + escapeHtml(it.rating) + '</span> · ' : '') + escapeHtml(parts.join(' · '));
     desc.textContent = it.description || '';
     clear(dots);
     items.forEach((_, i) => dots.appendChild(h('span', { cls: i === index ? 'on' : '' })));

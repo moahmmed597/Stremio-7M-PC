@@ -6331,7 +6331,19 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     "Movimento suave": "Motion smoothing",
     "Som noturno": "Night audio",
     "Cores": "Colours",
-    "Alta qualidade": "High quality"
+    "Alta qualidade": "High quality",
+    "No PC o vídeo toca no mpv: troca de áudio e legendas embutidas funcionam": "On the PC video plays in mpv: audio switching and embedded subtitles work",
+    "No PC, a versão nova vem como um novo Stremio7M-PC.zip: substitua a pasta do app (seus dados ficam).": "On the PC, a new version comes as a new Stremio7M-PC.zip: replace the app folder (your data stays).",
+    "Adicionar à lista": "Add to Watchlist",
+    "Entre na sua conta Stremio para usar a lista.": "Sign in to your Stremio account to use the list.",
+    "Ano": "Year",
+    "Duração": "Runtime",
+    "Aurora (degradê)": "Aurora (gradient)",
+    "Crepúsculo (degradê)": "Dusk (gradient)",
+    "Oceano (degradê)": "Ocean (gradient)",
+    "Real (degradê)": "Royal (gradient)",
+    "Menta (degradê)": "Mint (gradient)",
+    "Cereja (degradê)": "Cherry (gradient)"
   };
 
   // src/js/lib/i18n-ar.js
@@ -7769,7 +7781,19 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     "Movimento suave": "حركة ناعمة",
     "Som noturno": "صوت ليلي",
     "Cores": "الألوان",
-    "Alta qualidade": "جودة عالية"
+    "Alta qualidade": "جودة عالية",
+    "No PC o vídeo toca no mpv: troca de áudio e legendas embutidas funcionam": "على الكمبيوتر يشتغل الفيديو في mpv: تبديل الصوت والترجمات المدمجة يشتغلون",
+    "No PC, a versão nova vem como um novo Stremio7M-PC.zip: substitua a pasta do app (seus dados ficam).": "على الكمبيوتر، النسخة الجديدة تجي كملف Stremio7M-PC.zip جديد: استبدل مجلد البرنامج (بياناتك تبقى).",
+    "Adicionar à lista": "أضف إلى قائمتي",
+    "Entre na sua conta Stremio para usar a lista.": "سجّل دخولك في حساب Stremio عشان تستخدم القائمة.",
+    "Ano": "السنة",
+    "Duração": "المدة",
+    "Aurora (degradê)": "الشفق (متدرج)",
+    "Crepúsculo (degradê)": "الغروب (متدرج)",
+    "Oceano (degradê)": "المحيط (متدرج)",
+    "Real (degradê)": "ملكي (متدرج)",
+    "Menta (degradê)": "نعناع (متدرج)",
+    "Cereja (degradê)": "كرز (متدرج)"
   };
 
   // src/js/lib/i18n-es.js
@@ -8760,7 +8784,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         var anchor = el.closest("[data-anchor]");
         if (anchor && node.contains(anchor)) {
           var ar = anchor.getBoundingClientRect();
-          _target += ar.top - _nr.top - parseInt(anchor.getAttribute("data-anchor") || "0", 10);
+          _target += ar.top - _nr.top - parseInt(anchor.getAttribute("data-anchor") || "0", 10) - parseInt(node.getAttribute("data-anchor-top") || "0", 10);
         } else if (_er.top < _nr.top + _pad) _target -= _nr.top + _pad - _er.top;else if (_er.bottom > _nr.bottom - _pad) _target += _er.bottom - (_nr.bottom - _pad);
         _target = Math.max(0, Math.min(_target, node.scrollHeight - node.clientHeight));
         if (_target !== node.scrollTop) animateScroll(node, "scrollTop", _target);
@@ -8793,7 +8817,10 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     if (!layer) return;
     var scope = root2 || layer.root;
     var pref = $$("[data-autofocus]", scope).filter(isVisible)[0];
-    var el = pref || candidates(scope)[0];
+    var all3 = candidates(scope);
+    var el = pref || all3.filter(function (e) {
+      return !e.closest("[data-nav-edge]");
+    })[0] || all3[0];
     if (el) focus(el);
   }
   function move2(dir) {
@@ -8821,7 +8848,10 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     var all3 = candidates(layer.root).filter(function (e) {
       return e !== cur;
     });
-    var best2 = pick(all3, cur, dir);
+    var inPage = all3.filter(function (e) {
+      return !e.closest("[data-nav-edge]");
+    });
+    var best2 = inPage.length === all3.length ? pick(all3, cur, dir) : pick(inPage, cur, dir) || pick(all3, cur, dir);
     if (!best2) return false;
     var bg = best2.closest("[data-group]");
     if (bg && bg !== group && bg.__last && bg.contains(bg.__last) && isVisible(bg.__last)) best2 = bg.__last;
@@ -9511,6 +9541,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
   }
   function needsPicker() {
     if (session(SESSION_PICKED)) return false;
+    if (isDesktop() && profiles().length < 2 && !activeProfile().pin) return false;
     return settings().askProfile !== false || !!activeProfile().pin;
   }
   function showPicker(onPicked) {
@@ -9935,6 +9966,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     settings: '<svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="currentColor" viewBox="0 0 512 512"><path d="m498.531,164.543l-42.777-73.732c-7.019-12.093-21.315-17.935-34.789-14.227l-52.2,14.373c-8.49-5.813-17.398-10.958-26.62-15.376l-13.759-52.326c-3.562-13.501-15.802-22.939-29.771-22.939h-85.239c-13.969,0-26.202,9.438-29.764,22.954l-13.759,52.312c-9.229,4.426-18.137,9.563-26.62,15.376l-52.187-14.366c-13.48-3.736-27.791,2.126-34.796,14.219L13.475,164.529c-7.026,12.073-5.012,27.4,4.9,37.277l38.399,38.211c-.439,5.416-.669,10.77-.669,15.983s.23,10.567.669,15.983l-38.393,38.211c-9.912,9.856-11.933,25.177-4.914,37.27l42.77,73.704c7.005,12.093,21.322,17.948,34.796,14.247l52.2-14.373c8.483,5.806,17.391,10.95,26.62,15.37l13.759,52.319c3.555,13.508,15.795,22.953,29.764,22.953h85.239c13.976,0,26.216-9.445,29.771-22.96l13.759-52.312c9.222-4.419,18.13-9.563,26.62-15.376l52.2,14.379c13.481,3.715,27.791-2.154,34.782-14.226l42.784-73.725c7.019-12.093,4.998-27.414-4.907-37.27l-38.399-38.211c.439-5.416.669-10.769.669-15.983s-.23-10.567-.669-15.983l38.406-38.225c9.905-9.863,11.919-25.19,4.9-37.249Zm-76.903,54.724c-4.224,4.21-6.26,10.135-5.5,16.046.906,7.082,1.359,14.045,1.359,20.688s-.453,13.606-1.359,20.688c-.76,5.911,1.276,11.835,5.5,16.046l40.741,40.539-36.88,63.555-55.386-15.251c-5.75-1.568-11.926-.397-16.687,3.207-10.818,8.19-22.577,14.979-34.949,20.172-5.5,2.314-9.612,7.054-11.131,12.825l-14.596,55.498h-73.48l-14.596-55.498c-1.52-5.771-5.632-10.511-11.132-12.825-12.386-5.2-24.145-11.989-34.949-20.172-4.761-3.604-10.929-4.775-16.687-3.207l-55.386,15.251-36.88-63.555,40.741-40.539c4.224-4.21,6.259-10.135,5.5-16.046-.906-7.082-1.359-14.045-1.359-20.688s.453-13.606,1.359-20.688c.76-5.911-1.275-11.836-5.5-16.046l-40.741-40.539,36.88-63.555,55.386,15.244c5.778,1.589,11.933.39,16.687-3.207,10.804-8.183,22.563-14.972,34.949-20.172,5.5-2.314,9.612-7.054,11.132-12.826l14.588-55.49h73.495l14.589,55.49c1.519,5.771,5.632,10.511,11.131,12.826,12.372,5.193,24.131,11.982,34.949,20.172,4.754,3.597,10.916,4.789,16.687,3.207l55.386-15.244,36.88,63.555-40.741,40.539Z" fill="currentColor" stroke-width="0"/><path d="m255.999,171.492c-46.589,0-84.501,37.912-84.501,84.508s37.912,84.501,84.501,84.501,84.501-37.911,84.501-84.501-37.912-84.508-84.501-84.508Zm0,130.603c-25.421,0-46.095-20.674-46.095-46.095s20.674-46.102,46.095-46.102,46.095,20.681,46.095,46.102-20.674,46.095-46.095,46.095Z" fill="currentColor" stroke-width="0"/></svg>'
   };
   function topbar(activeId, onTab) {
+    if (isDesktop()) return desktopBar(activeId, onTab);
     var clock = h("div.top-clock");
     var tick = function tick() {
       return clock.textContent = timeHM(/* @__PURE__ */new Date());
@@ -9992,6 +10024,84 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       if (v) v.classList.add("has-side");
     }, 0);
     return anchor;
+  }
+  function desktopBar(activeId, onTab) {
+    var clock = h("div.dk-clock");
+    var tick = function tick() {
+      return clock.textContent = timeHM(/* @__PURE__ */new Date());
+    };
+    tick();
+    var timer2 = setInterval(tick, 2e4);
+    var kidsOn = on();
+    var tabs2 = TABS.filter(function (tab) {
+      return tab.id !== "search" && (tab.id !== "anime" || settings().animeTab !== false) && !(kidsOn && HIDDEN_TABS.indexOf(tab.id) >= 0);
+    });
+    var search4 = h("div.dk-search", {
+      focusable: true,
+      cls: activeId === "search" ? "active" : "",
+      onSelect: function onSelect() {
+        return onTab("search");
+      }
+    }, [h("span.dk-search-ico", {
+      html: NAV_ICONS.search
+    }), h("span.dk-search-text", {
+      text: t("Buscar filmes e séries...")
+    })]);
+    var top2 = h("div.dk-top", {
+      "data-group": "",
+      "data-trap": "",
+      "data-nav-edge": "top",
+      "data-scroll-stop": ""
+    }, [h("div.dk-brand", null, [h("img.dk-brand-logo", {
+      src: "icon.png",
+      alt: ""
+    }), h("span.dk-brand-name", {
+      html: "Stremio <b>7M</b>"
+    })]), search4, h("div.dk-right", null, [profileButton(onTab), clock])]);
+    var dock = h("div.dk-dock", {
+      "data-group": "",
+      "data-trap": "",
+      "data-nav-edge": "bottom",
+      "data-scroll-stop": ""
+    }, tabs2.map(function (tab) {
+      return h("div.dk-item", {
+        focusable: true,
+        cls: tab.id === activeId ? "active" : "",
+        onSelect: function onSelect() {
+          return onTab(tab.id);
+        }
+      }, [h("span.dk-ico", {
+        html: NAV_ICONS[tab.id] || NAV_ICONS.home
+      }), h("span.dk-tip", {
+        text: t(tab.label)
+      })]);
+    }));
+    var act = dock.querySelector(".dk-item.active");
+    if (act) dock.__last = act;
+    var anchor = h("div.dk-anchor", null, [top2, dock]);
+    anchor.__destroy = function () {
+      return clearInterval(timer2);
+    };
+    setTimeout(function () {
+      var sc = anchor.parentNode;
+      if (sc && sc.classList) {
+        sc.classList.add("with-dock");
+        sc.setAttribute("data-anchor-top", "86");
+      }
+      var v = anchor.closest ? anchor.closest(".view") : null;
+      if (v) v.classList.add("has-dock");
+    }, 0);
+    return anchor;
+  }
+  function focusDock(view) {
+    if (!isDesktop() || !view || !view.el) return false;
+    var dock = view.el.querySelector(".dk-dock");
+    var cur = current2();
+    if (!dock || cur && dock.contains(cur)) return false;
+    var item2 = dock.querySelector(".dk-item.active") || dock.querySelector(".dk-item");
+    if (!item2) return false;
+    focus(item2);
+    return true;
   }
   function profileButton(onTab) {
     var chip = h("div.profile-chip", {
@@ -11778,6 +11888,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       pop();
       return;
     }
+    if (focusDock(view)) return;
     if (view && view.tabId && view.tabId !== "home") {
       goTab("home");
       return;
@@ -30655,9 +30766,16 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         return open2(false);
       }
     });
+    var DESK = isDesktop();
+    var listBtn = DESK ? h("div.btn.hero-list", {
+      focusable: true,
+      onSelect: function onSelect() {
+        return toggleList();
+      }
+    }) : null;
     var buttons = h("div.hero-buttons", {
       "data-group": ""
-    }, [watchBtn, infoBtn]);
+    }, DESK ? [watchBtn, listBtn, infoBtn] : [watchBtn, infoBtn]);
     buttons.__last = watchBtn;
     var ambient = h("div.hero-ambient");
     var el = h("div.hero", {
@@ -30741,6 +30859,34 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         }).catch(function () {});
       }, 4e3);
     }
+    function fillList() {
+      if (!listBtn) return;
+      var it = items3[index2];
+      var inLib = !!(it && isInLibrary(it.id));
+      listBtn.innerHTML = '<span class="ico">' + (inLib ? "✓" : "+") + "</span>" + escapeHtml(inLib ? t("Na biblioteca") : t("Adicionar à lista"));
+      listBtn.classList.toggle("on", inLib);
+    }
+    function toggleList() {
+      var it = items3[index2];
+      if (!it) return;
+      if (!isLoggedIn()) {
+        toast(t("Entre na sua conta Stremio para usar a lista."));
+        return;
+      }
+      var add2 = !isInLibrary(it.id);
+      setInLibrary({
+        id: it.id,
+        type: it.type,
+        name: it.name,
+        poster: it.poster,
+        background: it.background
+      }, add2).then(function () {
+        fillList();
+        toast(add2 ? t("Adicionado à biblioteca") : t("Removido da biblioteca"));
+      }).catch(function () {
+        return toast(t("Não foi possível abrir agora."));
+      });
+    }
     function open2(play) {
       var it = items3[index2];
       if (it) openDetails(it.type, it.id, {
@@ -30781,7 +30927,13 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
       if (it.year) parts.push(it.year);
       if (it.runtime) parts.push(it.runtime);
       if (it.genres && it.genres.length) parts.push(it.genres.slice(0, 3).join(", "));
-      meta.innerHTML = (it.rating ? '<span class="imdb">★ ' + escapeHtml(it.rating) + "</span> · " : "") + escapeHtml(parts.join(" · "));
+      if (DESK) {
+        var cell = function cell(k, v) {
+          return '<span class="hm-cell"><span class="hm-k">' + escapeHtml(k) + "</span> " + escapeHtml(v) + "</span>";
+        };
+        meta.innerHTML = (it.year ? cell(t("Ano"), it.year) : "") + (it.rating ? '<span class="hm-cell"><span class="hm-imdb">IMDb</span> ' + escapeHtml(it.rating) + "</span>" : "") + (it.runtime ? cell(t("Duração"), it.runtime) : "") + (it.genres && it.genres.length ? '<span class="hm-cell hm-genres">' + escapeHtml(it.genres.slice(0, 3).join(" · ")) + "</span>" : "");
+        fillList();
+      } else meta.innerHTML = (it.rating ? '<span class="imdb">★ ' + escapeHtml(it.rating) + "</span> · " : "") + escapeHtml(parts.join(" · "));
       desc.textContent = it.description || "";
       clear(dots);
       items3.forEach(function (_, i) {
@@ -31303,7 +31455,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
   var REPO = "moahmmed597/7M-Samsung";
   var REPO_URL = "https://github.com/" + REPO;
   var VERSION = "1.2.0";
-  var BUILD = "2026-11-30T21:37:16.070Z";
+  var BUILD = "2026-12-01T03:12:36.422Z";
   var RAW = "https://raw.githubusercontent.com/" + REPO + "/main/";
   var PURGE = "https://purge.jsdelivr.net/gh/" + REPO + "/";
   var FILES = ["package.json", "dist/index.html", "dist/loader.js", "dist/app.js", "dist/app.css", "dist/remote-service.js", "dist/build.json"];
@@ -31621,7 +31773,63 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     main: "#ea580c",
     light: "#f97316",
     pale: "#fdba74"
+  },
+  // PC app only: gradients of 2 or 3 colours (buttons, focus, dock, hero shading). `grad` is drawn
+  // with CSS variables on html.desktop; main/light/pale recolour the rest like the solid themes.
+  {
+    id: "g-aurora",
+    label: "Aurora (degradê)",
+    main: "#7b5bf5",
+    light: "#2fb8e0",
+    pale: "#d9f3ff",
+    grad: ["#7b5bf5", "#2fb8e0", "#3fd9a0"],
+    desktopOnly: true
+  }, {
+    id: "g-sunset",
+    label: "Crepúsculo (degradê)",
+    main: "#f5576c",
+    light: "#f7a440",
+    pale: "#ffe9d6",
+    grad: ["#f5576c", "#f7a440", "#ffd36e"],
+    desktopOnly: true
+  }, {
+    id: "g-ocean",
+    label: "Oceano (degradê)",
+    main: "#2a6fdb",
+    light: "#2ac3e0",
+    pale: "#dcf6ff",
+    grad: ["#1e3c72", "#2a6fdb", "#2ac3e0"],
+    desktopOnly: true
+  }, {
+    id: "g-royal",
+    label: "Real (degradê)",
+    main: "#8e2de2",
+    light: "#e94e77",
+    pale: "#fbe0ff",
+    grad: ["#8e2de2", "#e94e77"],
+    desktopOnly: true
+  }, {
+    id: "g-mint",
+    label: "Menta (degradê)",
+    main: "#11998e",
+    light: "#38ef7d",
+    pale: "#dcffe9",
+    grad: ["#11998e", "#38ef7d"],
+    desktopOnly: true
+  }, {
+    id: "g-cherry",
+    label: "Cereja (degradê)",
+    main: "#c31432",
+    light: "#ef5da8",
+    pale: "#ffe0ee",
+    grad: ["#4a00e0", "#c31432", "#ef5da8"],
+    desktopOnly: true
   }];
+  function themesHere() {
+    return THEMES2.filter(function (x) {
+      return !x.desktopOnly || isDesktop();
+    });
+  }
   var SHAPES = [{
     id: "rounded",
     label: "Arredondado"
@@ -31701,12 +31909,26 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     });
     return css;
   }
+  function setGradient(th) {
+    if (!isDesktop()) return;
+    var g = th && th.grad || [th ? th.main : BASE2.main];
+    var c = [g[0], g[1] || g[0], g[2] || g[1] || g[0]];
+    var st = document.documentElement.style;
+    st.setProperty("--ac1", c[0]);
+    st.setProperty("--ac2", c[1]);
+    st.setProperty("--ac3", c[2]);
+    st.setProperty("--ac1-rgb", rgb(c[0]));
+    st.setProperty("--ac2-rgb", rgb(c[1]));
+    document.documentElement.classList.toggle("grad-theme", !!(th && th.grad));
+  }
   function apply4(id) {
     var old = document.getElementById("theme-css");
     if (old) old.parentNode.removeChild(old);
     var th = THEMES2.find(function (x2) {
       return x2.id === id;
     });
+    if (th && th.desktopOnly && !isDesktop()) th = null;
+    setGradient(th || BASE2);
     if (!th || th === BASE2) return;
     var x = new XMLHttpRequest();
     x.open("GET", (window.__KAI_BASE__ || "") + "app.css");
@@ -33608,9 +33830,9 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
           return x.id === (s.themePicked ? s.theme : "graphite");
         }) || THEMES2[0];
         body.appendChild(row3(t("Cor do app"), t("Cor de destaque de botões, foco e barras"), t(curTheme.label), function () {
-          return menu(t("Cor do app"), THEMES2.map(function (x) {
+          return menu(t("Cor do app"), themesHere().map(function (x) {
             return {
-              label: "● " + t(x.label),
+              label: (x.grad ? "◐ " : "● ") + t(x.label),
               value: x.id,
               checked: x.id === curTheme.id
             };
@@ -33836,7 +34058,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         var audName = (AUDIO_LANGS.find(function (x) {
           return JSON.stringify(x.value) === JSON.stringify(s.audioLangs);
         }) || AUDIO_LANGS[0]).label;
-        body.appendChild(row3(t("Áudio preferido"), available() && s.playerEngine !== "html5" ? t("Escolhido sozinho ao abrir o vídeo") : t("Precisa do servidor do PC para ler as faixas"), t(audName), function () {
+        body.appendChild(row3(t("Áudio preferido"), isDesktop() || available() && s.playerEngine !== "html5" ? t("Escolhido sozinho ao abrir o vídeo") : t("Precisa do servidor do PC para ler as faixas"), t(audName), function () {
           return menu(t("Áudio preferido"), AUDIO_LANGS.map(function (x) {
             return {
               label: t(x.label),
@@ -33914,14 +34136,14 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
           }) || UN[1];
           choose(t("Contagem regressiva"), t("Quanto tempo o aviso do próximo episódio espera"), UN, "upNextSeconds", unCur.id, unCur.label);
         }
-        if (!isAndroid()) choose(t("Player de vídeo"), t("O player da Samsung troca a faixa de áudio; o do navegador é o antigo"), [{
+        if (isDesktop()) body.appendChild(row3(t("Player de vídeo"), t("No PC o vídeo toca no mpv: troca de áudio e legendas embutidas funcionam"), "mpv", null));else if (!isAndroid()) choose(t("Player de vídeo"), t("O player da Samsung troca a faixa de áudio; o do navegador é o antigo"), [{
           id: "auto",
           label: available() ? t("Samsung (AVPlay)") : t("Samsung (AVPlay) · indisponível nesta TV")
         }, {
           id: "html5",
           label: t("Navegador (HTML5)")
         }], "playerEngine", s.playerEngine === "html5" ? "html5" : "auto", s.playerEngine === "html5" ? t("Navegador (HTML5)") : available() ? t("Samsung (AVPlay)") : t("Samsung (AVPlay) · indisponível nesta TV"));
-        if (s.playerEngine !== "html5" && !available() && !isAndroid()) body.appendChild(h("div.hint.warn-hint", {
+        if (s.playerEngine !== "html5" && !available() && !isAndroid() && !isDesktop()) body.appendChild(h("div.hint.warn-hint", {
           text: t("O player da Samsung (AVPlay) não carregou nesta TV, então o app usa o do navegador e não consegue trocar o áudio. Feche o app e abra de novo pelo TizenBrew; se continuar, avise.")
         }));
         body.appendChild(row3(t("Pedir nota no fim do filme"), t("Uma nota de 1 a 10 (vai também para o Trakt/Simkl)"), "", function () {
@@ -34232,6 +34454,16 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
           text: t("Atualizações")
         }));
         body.appendChild(row3(t("Versão instalada"), device || "Stremio Kai", shortDate(BUILD), null));
+        if (isDesktop()) {
+          body.appendChild(h("div.hint", {
+            style: {
+              padding: "6px 4px 0"
+            },
+            text: t("No PC, a versão nova vem como um novo Stremio7M-PC.zip: substitua a pasta do app (seus dados ficam).")
+          }));
+          placeFocus();
+          return;
+        }
         var latestRow = row3(t("Versão mais nova no GitHub"), REPO, t("Verificando..."), function () {
           return checkForUpdate();
         });
@@ -34585,7 +34817,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
   function maybeShowWizard() {
     var s = settings();
     if (s.wizardDone) return;
-    if (isLoggedIn() && s.serverUrl) {
+    if (isLoggedIn() && (s.serverUrl || isDesktop())) {
       saveSettings({
         wizardDone: true
       });
@@ -34599,6 +34831,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     el.appendChild(h("div.wizard", null, card2));
     var step = 0;
     function finish() {
+      if (isDesktop()) nameFromAccount();
       saveSettings({
         wizardDone: true
       });
@@ -34614,7 +34847,20 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         onSelect: fn
       });
     }
-    var steps = (activeProfile().unnamed ? [stepName] : []).concat([stepAccount, stepServer, stepSubs]);
+    var steps = isDesktop() ? [stepAccount, stepSubs] : (activeProfile().unnamed ? [stepName] : []).concat([stepAccount, stepServer, stepSubs]);
+    function nameFromAccount() {
+      var p = activeProfile();
+      if (!p.unnamed) return;
+      var u = user();
+      var email = u && u.email;
+      updateProfile(p.id, email ? {
+        name: email.split("@")[0],
+        unnamed: false
+      } : {
+        unnamed: false
+      });
+      refreshProfileChips();
+    }
     function render() {
       clear(card2);
       card2.appendChild(h("div.wizard-step", {
@@ -34685,7 +34931,10 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         "data-group": ""
       }, [btn(t("Entrar na conta"), true, function () {
         return openLogin(function () {
-          Promise.all([refreshUser().catch(function () {}), load(true), getLibrary()]).then(next, next);
+          Promise.all([refreshUser().catch(function () {}), load(true), getLibrary()]).then(function () {
+            if (isDesktop()) nameFromAccount();
+            next();
+          }, next);
         });
       }), btn(t("Pular"), false, next)]));
     }
@@ -34813,6 +35062,18 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
     if (!isDesktop()) return;
     document.documentElement.classList.add("desktop");
     var T = window.__TAURI__;
+    T.core.invoke("torrent_server_available").then(function (ok) {
+      if (!ok) return;
+      var local = "http://127.0.0.1:11470/";
+      if (!settings().serverUrl) saveSettings({
+        serverUrl: local
+      });
+      [500, 3e3, 7e3, 15e3].forEach(function (ms) {
+        return setTimeout(function () {
+          return !isAvailable() && check();
+        }, ms);
+      });
+    }).catch(function () {});
     T.event.listen("tauri://drag-drop", function (e) {
       var p = e && e.payload && e.payload.paths;
       if (p && p.length) playUrl(p[0]);
@@ -35208,7 +35469,7 @@ function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == 
         });
       } else maybeShowWizard();
       devLaunch();
-      if (shouldAutoCheck()) {
+      if (!isDesktop() && shouldAutoCheck()) {
         setTimeout(function () {
           check2().then(function (info3) {
             return info3 && toast(t("Atualização disponível: Ajustes → Procurar atualização"), 7e3);

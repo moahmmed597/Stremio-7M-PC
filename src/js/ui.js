@@ -6,6 +6,7 @@ import * as store from './lib/store.js';
 import { avatar, switchProfile, createProfile, showPicker } from './views/profiles.js';
 import { t } from './lib/i18n.js';
 import * as kids from './lib/kids.js';
+import { isDesktop } from './lib/platform.js';
 
 let toastTimer = null;
 export function toast(msg, ms) {
@@ -193,6 +194,7 @@ const NAV_ICONS = {
 // Left sidebar (profile, one row per tab with icon, clock). It is fixed on the screen and the scroll area of
 // the page starts after its collapsed width. The returned node sits at the top of the page's scroll area.
 export function topbar(activeId, onTab) {
+  if (isDesktop()) return desktopBar(activeId, onTab);
   const clock = h('div.top-clock');
   const tick = () => (clock.textContent = timeHM(new Date()));
   tick();
@@ -235,6 +237,63 @@ export function topbar(activeId, onTab) {
     if (v) v.classList.add('has-side');
   }, 0);
   return anchor;
+}
+
+// PC app (like Harbor / Apple TV): a top bar (logo, search in the middle, profile and clock) and a
+// small floating dock at the bottom centre with one icon per tab. Both stay fixed over the page.
+// The arrows reach them only at the page's edges ([data-nav-edge] in nav.js); Back jumps to the dock.
+function desktopBar(activeId, onTab) {
+  const clock = h('div.dk-clock');
+  const tick = () => (clock.textContent = timeHM(new Date()));
+  tick();
+  const timer = setInterval(tick, 20000);
+  const kidsOn = kids.on();
+  const tabs = TABS.filter((tab) => tab.id !== 'search' && (tab.id !== 'anime' || store.settings().animeTab !== false) && !(kidsOn && kids.HIDDEN_TABS.indexOf(tab.id) >= 0));
+  const search = h('div.dk-search', { focusable: true, cls: activeId === 'search' ? 'active' : '', onSelect: () => onTab('search') }, [
+    h('span.dk-search-ico', { html: NAV_ICONS.search }),
+    h('span.dk-search-text', { text: t('Buscar filmes e séries...') }),
+  ]);
+  const top = h('div.dk-top', { 'data-group': '', 'data-trap': '', 'data-nav-edge': 'top', 'data-scroll-stop': '' }, [
+    h('div.dk-brand', null, [h('img.dk-brand-logo', { src: 'icon.png', alt: '' }), h('span.dk-brand-name', { html: 'Stremio <b>7M</b>' })]),
+    search,
+    h('div.dk-right', null, [profileButton(onTab), clock]),
+  ]);
+  const dock = h(
+    'div.dk-dock',
+    { 'data-group': '', 'data-trap': '', 'data-nav-edge': 'bottom', 'data-scroll-stop': '' },
+    tabs.map((tab) =>
+      h('div.dk-item', { focusable: true, cls: tab.id === activeId ? 'active' : '', onSelect: () => onTab(tab.id) }, [
+        h('span.dk-ico', { html: NAV_ICONS[tab.id] || NAV_ICONS.home }),
+        h('span.dk-tip', { text: t(tab.label) }),
+      ])
+    )
+  );
+  const act = dock.querySelector('.dk-item.active');
+  if (act) dock.__last = act;
+  const anchor = h('div.dk-anchor', null, [top, dock]);
+  anchor.__destroy = () => clearInterval(timer);
+  setTimeout(() => {
+    const sc = anchor.parentNode;
+    if (sc && sc.classList) {
+      sc.classList.add('with-dock');
+      sc.setAttribute('data-anchor-top', '86');
+    }
+    const v = anchor.closest ? anchor.closest('.view') : null;
+    if (v) v.classList.add('has-dock');
+  }, 0);
+  return anchor;
+}
+
+// PC app: Back on a main tab goes to its dock first (like the Apple TV top bar). True when it did.
+export function focusDock(view) {
+  if (!isDesktop() || !view || !view.el) return false;
+  const dock = view.el.querySelector('.dk-dock');
+  const cur = nav.current();
+  if (!dock || (cur && dock.contains(cur))) return false;
+  const item = dock.querySelector('.dk-item.active') || dock.querySelector('.dk-item');
+  if (!item) return false;
+  nav.focus(item);
+  return true;
 }
 
 // Avatar do perfil ativo na barra superior: troca rápida de perfil.
