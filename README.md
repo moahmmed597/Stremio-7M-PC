@@ -26,6 +26,20 @@
 
 > **Open Source & Independent.** Licensed under GNU GPL-3.0. Not affiliated with Stremio, Stremio Kai, or Samsung. The app hosts no content: it only displays what the add-ons on **your** Stremio account provide.
 
+## 🖥️ Stremio 7M on Windows PC (this repo)
+
+The PC app (Tauri + mpv) running on my own computer. Real screenshots, nothing staged.
+
+<div align="center">
+  <img src="docs/screenshots/pc-home.jpg" alt="Stremio 7M PC: home screen" width="100%" />
+  <img src="docs/screenshots/pc-rows.jpg" alt="Stremio 7M PC: sagas in progress and Spotlight rows" width="49%" />
+  <img src="docs/screenshots/pc-search.jpg" alt="Stremio 7M PC: search" width="49%" />
+  <br/>
+  <sub><i>Home screen · Sagas and Spotlight rows · Search</i></sub>
+</div>
+
+The TV edition below shares the same interface.
+
 <div align="center">
   <img src="docs/screenshots/anime.jpg" alt="Stremio Kai 7M Anime Hub" width="49%" style="border-radius: 8px; box-shadow: 0 4px 16px rgba(0,0,0,0.5);" />
   <img src="docs/screenshots/arabic-home.jpg" alt="Stremio Kai 7M Native Arabic UI" width="49%" style="border-radius: 8px; box-shadow: 0 4px 16px rgba(0,0,0,0.5);" />
